@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" class="bg-[#F9F8F6] text-[#141414]">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F9F8F6">
+<title>PEAKS — RECAP STUDIO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="login-screen" class="login-screen">
+  <div class="login-top"><span class="dot"></span><span>PRIVATE ARCHIVE · PEAKS UNIVERSE</span></div>
+  <main class="login-main">
+    <span class="eyebrow">YOUR PERSONAL RECAP WORKSPACE</span>
+    <h1 class="login-title">PEAKS<span>:</span><br><em>RECAP STUDIO</em></h1>
+    <p class="login-copy">A little film archive for everything you watched, heard and read.</p>
+    <section class="login-card">
+      <p class="eyebrow">SIGN IN WITH YOUR PEAKS ACCOUNT</p>
+      <label>Email address<input id="email" type="email" autocomplete="username" placeholder="Your PEAKS email"></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Your PEAKS password"></label>
+      <button class="btn-primary full" id="sign-in">Sign in ↗</button>
+      <p class="form-message" id="auth-message" role="status"></p>
+      <p class="login-foot">Use the same email and password as PEAKS. No new account needed.</p>
+    </section>
+  </main>
+  <div class="login-bottom"><span>PEAKS: RECAP STUDIO</span><span>MADE OF LITTLE MOMENTS</span></div>
+</div>
+
+<div id="app" class="hidden">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#"><span class="brand-symbol">P</span><span><b>PEAKS</b><small>RECAP STUDIO</small></span></a>
+    <p class="side-label">WORKSPACE</p>
+    <nav>
+      <button class="side-link active" data-page="dashboard"><span>⌂</span> Overview</button>
+      <button class="side-link" data-page="projects"><span>▤</span> My recaps</button>
+      <button class="side-link" data-page="archive"><span>▧</span> PEAKS archive</button>
+      <button class="side-link" data-page="library"><span>▣</span> Media library</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="connected-card"><span class="connected-dot"></span><div><b>PEAKS connected</b><small id="connected-email">Your account</small></div></div>
+      <button id="sign-out" class="side-link signout"><span>↗</span> Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><button id="mobile-menu" class="mobile-menu">☰</button><div class="crumb">YOUR CREATIVE ARCHIVE <span>/</span> <b id="crumb">OVERVIEW</b></div><div class="top-right"><span class="private-pill">PRIVATE WORKSPACE</span><span class="user-dot">A</span></div></header>
+
+    <section class="page active" id="page-dashboard">
+      <div class="welcome">
+        <div><p class="eyebrow">A PERSONAL COLLECTION OF LITTLE MOMENTS</p><h1 class="display-title">Your year,<br><em>in frames.</em></h1><p class="subcopy">Bring your PEAKS archive together and turn your favourite memories into a recap worth replaying.</p><button class="btn-primary" data-create>＋ Create a recap</button></div>
+        <div class="hero-art"><div class="hero-ring"></div><div class="hero-frame"><span>PEAKS</span><b>THE<br>MEMORY<br>ARCHIVE</b><small>ROLL CAMERA · PLAY AGAIN</small></div><span class="hero-note">VOL. 01<br>YOUR STORY</span></div>
+      </div>
+      <div class="section-head"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Recently edited</h2></div><button class="link-btn" data-go="projects">All projects ↗</button></div>
+      <div class="project-grid" id="recent-projects"></div>
+      <div class="section-head archive-head"><div><p class="eyebrow">CONNECTED COLLECTIONS</p><h2>Your PEAKS archive</h2></div><button class="link-btn" data-go="archive">Explore archive ↗</button></div>
+      <div class="stats-grid" id="archive-stats"></div>
+    </section>
+
+    <section class="page" id="page-projects">
+      <div class="page-heading"><div><p class="eyebrow">YOUR CREATIVE ARCHIVE</p><h1 class="display-title small-title">My recaps</h1><p class="subcopy">Monthly moments, yearly favourites and everything in between.</p></div><button class="btn-primary" data-create>＋ New recap</button></div>
+      <div class="filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="monthly">Monthly</button><button class="filter" data-filter="yearly">Yearly</button></div>
+      <div class="project-grid" id="all-projects"></div>
+    </section>
+
+    <section class="page" id="page-archive">
+      <div class="page-heading"><div><p class="eyebrow">CONNECTED TO YOUR PEAKS ACCOUNT</p><h1 class="display-title small-title">The archive.</h1><p class="subcopy">Read-only access to your four PEAKS lists. Your original entries stay untouched.</p></div><button class="btn-outline" id="refresh-archive">↻ Refresh archive</button></div>
+      <div class="archive-tabs">
+        <button class="archive-tab active" data-category="watchlist"><span class="cat-icon blue">▣</span><span>WATCHLIST</span><small id="count-watchlist">0</small></button>
+        <button class="archive-tab" data-category="musiclist"><span class="cat-icon pink">♫</span><span>MUSICLIST</span><small id="count-musiclist">0</small></button>
+        <button class="archive-tab" data-category="comiclist"><span class="cat-icon lavender">▤</span><span>COMICLIST</span><small id="count-comiclist">0</small></button>
+        <button class="archive-tab" data-category="readlist"><span class="cat-icon green">▧</span><span>READLIST</span><small id="count-readlist">0</small></button>
+      </div>
+      <div class="archive-toolbar"><input id="archive-search" type="search" placeholder="Search your archive…"><select id="archive-status"><option value="all">All entries</option><option value="completed">Completed / watched</option></select><span id="archive-count" class="muted"></span></div>
+      <div id="archive-grid" class="archive-grid"></div>
+      <p class="tiny-note">PEAKS archive data is fetched from your existing Supabase account. Recap projects and editing data are saved locally in this browser.</p>
+    </section>
+
+    <section class="page" id="page-library">
+      <div class="page-heading"><div><p class="eyebrow">YOUR PERSONAL MATERIALS</p><h1 class="display-title small-title">Media library</h1><p class="subcopy">Add your own photos, clips and audio to your recap workspace.</p></div><label class="btn-primary upload-label">＋ Add media<input id="media-upload" type="file" accept="image/*,video/*,audio/*" multiple hidden></label></div>
+      <div class="notice">Files are stored in this browser using IndexedDB. They are not uploaded to PEAKS or Supabase.</div>
+      <div id="media-grid" class="media-grid"></div>
+    </section>
+    <footer><span>PEAKS: RECAP STUDIO</span><span>AN EXTENSION OF YOUR PRIVATE ARCHIVE · 2026</span></footer>
+  </main>
+</div>
+
+<dialog id="project-modal" class="modal">
+<form id="project-form">
+  <div class="modal-head"><div><p class="eyebrow">START A NEW MEMORY REEL</p><h2>Create a recap</h2></div><button type="button" class="x" data-close>×</button></div>
+  <label>Project title<input id="project-title" required maxlength="80" placeholder="December, in little moments"></label>
+  <div class="two-fields"><label>Recap type<select id="project-type"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label><label>Period<input id="project-period" type="month" required></label></div>
+  <label>Include from PEAKS</label><div class="check-grid"><label><input type="checkbox" value="watchlist" checked> Watchlist</label><label><input type="checkbox" value="musiclist" checked> Musiclist</label><label><input type="checkbox" value="comiclist" checked> Comiclist</label><label><input type="checkbox" value="readlist" checked> Readlist</label><label><input type="checkbox" value="personal" checked> Personal media</label></div>
+  <div class="modal-actions"><button type="button" class="btn-outline" data-close>Cancel</button><button class="btn-primary" type="submit">Create project ↗</button></div>
+</form>
+</dialog>
+
+<dialog id="detail-modal" class="modal detail-modal">
+<div class="modal-head"><div><p class="eyebrow">RECAP PROJECT</p><h2 id="detail-title">Project</h2></div><button class="x" data-detail-close>×</button></div>
+<div id="detail-body"></div>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="assets/js/app.js"></script>
+</body></html>
