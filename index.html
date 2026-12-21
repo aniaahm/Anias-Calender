@@ -1,105 +1,537 @@
-<!doctype html>
-<html lang="en" class="bg-[#F9F8F6] text-[#141414]">
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#F9F8F6">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PEAKS — RECAP STUDIO</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F9F8F6;--surface:#fff;--card:#F2F1ED;
+  --ink:#141414;--muted:#77736D;--line:#E4E2DD;
+  --pink:#F7C9D9;--green:#B8C6A5;--blue:#C9DEF4;
+  --lav:#DDD1F0;--gold:#9C7C38;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:'Plus Jakarta Sans',sans-serif;font-size:14px}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.serif{font-family:'Instrument Serif',serif}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+button.primary{background:var(--ink);color:white;border:0;border-radius:999px;padding:11px 19px}
+button.secondary{background:white;border:1px solid var(--line);border-radius:999px;padding:10px 16px}
+input,textarea,select{background:white;border:1px solid var(--line);
+border-radius:10px;padding:11px 13px;outline:none;width:100%;color:var(--ink)}
+input:focus,textarea:focus,select:focus{border-color:var(--ink)}
+textarea{resize:vertical;min-height:90px}
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-card{width:min(430px,100%);background:white;border:1px solid var(--line);
+border-radius:24px;padding:34px;box-shadow:0 15px 45px #14141408}
+.login-card h1{font-size:55px;line-height:1;margin:12px 0}
+.login-card form{display:grid;gap:12px;margin-top:25px}
+#app{min-height:100vh}
+.topbar{height:68px;border-bottom:1px solid var(--line);background:#ffffffdd;
+display:flex;align-items:center;justify-content:space-between;padding:0 26px;
+position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-size:25px}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:calc(100vh - 68px)}
+.sidebar{padding:25px 16px;border-right:1px solid var(--line);background:#fff}
+.nav-label{padding:15px 10px 7px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+border:0;background:transparent;color:var(--muted);padding:12px;border-radius:11px;
+margin:3px 0;font-size:12px}
+.nav:hover,.nav.active{background:var(--card);color:var(--ink)}
+.main{padding:35px;max-width:1250px;width:100%;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;
+gap:20px;margin-bottom:28px}
+.page-head h1{font-size:48px;line-height:1;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.stat,.panel,.project-card,.archive-card{background:white;border:1px solid var(--line);
+border-radius:17px;padding:18px}
+.stat strong{font-size:30px;font-family:'Instrument Serif',serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.project-card{cursor:pointer;transition:.2s}
+.project-card:hover{border-color:#aaa;transform:translateY(-2px)}
+.project-card h3{font-family:'Instrument Serif',serif;font-size:26px;margin:12px 0 5px}
+.project-cover{height:115px;border-radius:12px;background:var(--card);
+display:grid;place-items:center;font-size:35px;overflow:hidden}
+.project-cover img{width:100%;height:100%;object-fit:cover}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.archive-card{display:flex;gap:12px;align-items:center;padding:12px}
+.poster{width:55px;height:75px;object-fit:cover;border-radius:8px;background:var(--card);flex-shrink:0}
+.poster-placeholder{width:55px;height:75px;background:var(--card);
+display:grid;place-items:center;border-radius:8px;flex-shrink:0}
+.archive-info{min-width:0;flex:1}
+.archive-info strong{display:block;font-size:12px}
+.archive-info small{display:block;color:var(--muted);margin-top:5px}
+.archive-card button{border:1px solid var(--line);background:white;
+border-radius:999px;padding:8px 11px;font-size:11px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tab{border:1px solid var(--line);background:white;padding:10px 15px;
+border-radius:999px;font-size:11px}
+.tab.active{background:var(--ink);color:white;border-color:var(--ink)}
+.entry{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border-bottom:0}
+.entry img{width:55px;height:75px;object-fit:cover;border-radius:8px}
+.entry .details{flex:1;min-width:0}
+.entry .details strong{display:block}
+.entry .details small{color:var(--muted)}
+.entry button{border:0;background:transparent;color:#a44;padding:6px}
+.empty{padding:35px;text-align:center;border:1px dashed #ccc;
+border-radius:16px;color:var(--muted);font-size:12px}
+.modal-backdrop{position:fixed;inset:0;background:#14141466;z-index:10;
+display:grid;place-items:center;padding:18px}
+.modal{width:min(520px,100%);max-height:90vh;overflow:auto;background:white;
+border-radius:20px;padding:25px}
+.modal h2{font:32px 'Instrument Serif';margin:5px 0 20px}
+.form-grid{display:grid;gap:13px}
+.form-grid label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+color:var(--muted);display:grid;gap:6px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:white;
+padding:12px 17px;border-radius:12px;z-index:30;font-size:12px}
+@media(max-width:760px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);
+ padding:8px;gap:4px}
+ .nav-label{display:none}
+ .nav{white-space:nowrap;width:auto;padding:10px}
+ .main{padding:22px 16px}
+ .topbar{padding:0 15px}
+ .page-head h1{font-size:38px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media print{
+ .topbar,.sidebar,.no-print,button{display:none!important}
+ .layout{display:block}.main{padding:0}
+ body{background:white}
+ .panel,.archive-card{break-inside:avoid}
+}
+</style>
 </head>
 <body>
-<div id="login-screen" class="login-screen">
-  <div class="login-top"><span class="dot"></span><span>PRIVATE ARCHIVE · PEAKS UNIVERSE</span></div>
-  <main class="login-main">
-    <span class="eyebrow">YOUR PERSONAL RECAP WORKSPACE</span>
-    <h1 class="login-title">PEAKS<span>:</span><br><em>RECAP STUDIO</em></h1>
-    <p class="login-copy">A little film archive for everything you watched, heard and read.</p>
-    <section class="login-card">
-      <p class="eyebrow">SIGN IN WITH YOUR PEAKS ACCOUNT</p>
-      <label>Email address<input id="email" type="email" autocomplete="username" placeholder="Your PEAKS email"></label>
-      <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Your PEAKS password"></label>
-      <button class="btn-primary full" id="sign-in">Sign in ↗</button>
-      <p class="form-message" id="auth-message" role="status"></p>
-      <p class="login-foot">Use the same email and password as PEAKS. No new account needed.</p>
-    </section>
-  </main>
-  <div class="login-bottom"><span>PEAKS: RECAP STUDIO</span><span>MADE OF LITTLE MOMENTS</span></div>
-</div>
 
-<div id="app" class="hidden">
-  <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#"><span class="brand-symbol">P</span><span><b>PEAKS</b><small>RECAP STUDIO</small></span></a>
-    <p class="side-label">WORKSPACE</p>
-    <nav>
-      <button class="side-link active" data-page="dashboard"><span>⌂</span> Overview</button>
-      <button class="side-link" data-page="projects"><span>▤</span> My recaps</button>
-      <button class="side-link" data-page="archive"><span>▧</span> PEAKS archive</button>
-      <button class="side-link" data-page="library"><span>▣</span> Media library</button>
-    </nav>
-    <div class="sidebar-bottom">
-      <div class="connected-card"><span class="connected-dot"></span><div><b>PEAKS connected</b><small id="connected-email">Your account</small></div></div>
-      <button id="sign-out" class="side-link signout"><span>↗</span> Sign out</button>
-    </div>
+<section id="login">
+ <div class="login-card">
+  <div class="eyebrow">A private creative workspace</div>
+  <h1 class="serif">PEAKS:<br>RECAP STUDIO.</h1>
+  <p class="muted">A little space to collect the things you watched, heard, read and remembered.</p>
+  <form id="loginForm">
+   <input id="email" type="email" placeholder="PEAKS email address" required>
+   <input id="password" type="password" placeholder="Password" required>
+   <button class="primary" id="loginBtn">Sign in to PEAKS</button>
+   <button class="secondary" type="button" id="signupBtn">Create account</button>
+  </form>
+  <p id="loginMessage" class="muted" style="font-size:11px;margin-top:16px"></p>
+ </div>
+</section>
+
+<section id="app" class="hidden">
+ <header class="topbar">
+  <div class="brand serif">PEAKS <span class="muted">/ RECAP STUDIO</span></div>
+  <div style="display:flex;align-items:center;gap:12px">
+   <span id="userLabel" class="muted" style="font-size:11px"></span>
+   <button class="secondary" id="logoutBtn">Sign out</button>
+  </div>
+ </header>
+ <div class="layout">
+  <aside class="sidebar">
+   <div class="eyebrow nav-label">Workspace</div>
+   <button class="nav active" data-page="home">⌂ &nbsp; Overview</button>
+   <button class="nav" data-page="projects">▤ &nbsp; My projects</button>
+   <div class="eyebrow nav-label">PEAKS archive</div>
+   <button class="nav" data-page="watchlist">◷ &nbsp; Watchlist</button>
+   <button class="nav" data-page="musiclist">♫ &nbsp; Musiclist</button>
+   <button class="nav" data-page="comiclist">▧ &nbsp; Comiclist</button>
+   <button class="nav" data-page="readlist">▤ &nbsp; Readlist</button>
   </aside>
+  <main class="main" id="main"></main>
+ </div>
+</section>
 
-  <main class="main">
-    <header class="topbar"><button id="mobile-menu" class="mobile-menu">☰</button><div class="crumb">YOUR CREATIVE ARCHIVE <span>/</span> <b id="crumb">OVERVIEW</b></div><div class="top-right"><span class="private-pill">PRIVATE WORKSPACE</span><span class="user-dot">A</span></div></header>
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
 
-    <section class="page active" id="page-dashboard">
-      <div class="welcome">
-        <div><p class="eyebrow">A PERSONAL COLLECTION OF LITTLE MOMENTS</p><h1 class="display-title">Your year,<br><em>in frames.</em></h1><p class="subcopy">Bring your PEAKS archive together and turn your favourite memories into a recap worth replaying.</p><button class="btn-primary" data-create>＋ Create a recap</button></div>
-        <div class="hero-art"><div class="hero-ring"></div><div class="hero-frame"><span>PEAKS</span><b>THE<br>MEMORY<br>ARCHIVE</b><small>ROLL CAMERA · PLAY AGAIN</small></div><span class="hero-note">VOL. 01<br>YOUR STORY</span></div>
-      </div>
-      <div class="section-head"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Recently edited</h2></div><button class="link-btn" data-go="projects">All projects ↗</button></div>
-      <div class="project-grid" id="recent-projects"></div>
-      <div class="section-head archive-head"><div><p class="eyebrow">CONNECTED COLLECTIONS</p><h2>Your PEAKS archive</h2></div><button class="link-btn" data-go="archive">Explore archive ↗</button></div>
-      <div class="stats-grid" id="archive-stats"></div>
-    </section>
+<script>
+/* PEAKS SUPABASE CONFIG — public anon key from your existing PEAKS source */
+const SUPABASE_URL = "https://xvqwderaoziwuxeidmbh.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh2cXdkZXJhb3ppd3V4ZWlkbWJoIiwiaWF0IjoxNzg1NDk3NzEzLCJleHAiOjIxMDEwNzM3MTN9.1zPlFpH90bVNPQ1iF0wZtEy3RuO2_wNHlobqPzEnB-U";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
-    <section class="page" id="page-projects">
-      <div class="page-heading"><div><p class="eyebrow">YOUR CREATIVE ARCHIVE</p><h1 class="display-title small-title">My recaps</h1><p class="subcopy">Monthly moments, yearly favourites and everything in between.</p></div><button class="btn-primary" data-create>＋ New recap</button></div>
-      <div class="filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="monthly">Monthly</button><button class="filter" data-filter="yearly">Yearly</button></div>
-      <div class="project-grid" id="all-projects"></div>
-    </section>
+const TABLES = ["watchlist","musiclist","comiclist","readlist"];
+const LABELS = {
+ watchlist:"WATCHLIST",musiclist:"MUSICLIST",
+ comiclist:"COMICLIST",readlist:"READLIST"
+};
+let currentUser = null;
+let archives = {watchlist:[],musiclist:[],comiclist:[],readlist:[]};
+let activePage = "home";
+let activeProject = null;
+let activeCategory = "watchlist";
+let projects = [];
+let db;
 
-    <section class="page" id="page-archive">
-      <div class="page-heading"><div><p class="eyebrow">CONNECTED TO YOUR PEAKS ACCOUNT</p><h1 class="display-title small-title">The archive.</h1><p class="subcopy">Read-only access to your four PEAKS lists. Your original entries stay untouched.</p></div><button class="btn-outline" id="refresh-archive">↻ Refresh archive</button></div>
-      <div class="archive-tabs">
-        <button class="archive-tab active" data-category="watchlist"><span class="cat-icon blue">▣</span><span>WATCHLIST</span><small id="count-watchlist">0</small></button>
-        <button class="archive-tab" data-category="musiclist"><span class="cat-icon pink">♫</span><span>MUSICLIST</span><small id="count-musiclist">0</small></button>
-        <button class="archive-tab" data-category="comiclist"><span class="cat-icon lavender">▤</span><span>COMICLIST</span><small id="count-comiclist">0</small></button>
-        <button class="archive-tab" data-category="readlist"><span class="cat-icon green">▧</span><span>READLIST</span><small id="count-readlist">0</small></button>
-      </div>
-      <div class="archive-toolbar"><input id="archive-search" type="search" placeholder="Search your archive…"><select id="archive-status"><option value="all">All entries</option><option value="completed">Completed / watched</option></select><span id="archive-count" class="muted"></span></div>
-      <div id="archive-grid" class="archive-grid"></div>
-      <p class="tiny-note">PEAKS archive data is fetched from your existing Supabase account. Recap projects and editing data are saved locally in this browser.</p>
-    </section>
+function toast(message){
+ const root=document.getElementById("toastRoot");
+ root.innerHTML=`<div class="toast">${escapeHTML(message)}</div>`;
+ setTimeout(()=>root.innerHTML="",2600);
+}
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function getTitle(item){
+ return item.title||item.name||item.data?.title||"Untitled";
+}
+function getArtwork(item){
+ const d=item.data||{};
+ let value=item.poster||item.posterUrl||item.poster_url||
+ item.imageUrl||item.image_url||item.image||item.coverUrl||item.cover||
+ d.poster||d.posterUrl||d.poster_url||d.imageUrl||d.image_url||d.image||
+ d.coverUrl||d.cover||"";
+ if(typeof value==="object") value=value.url||value.src||value.original||value.medium||"";
+ if(typeof value!=="string") return "";
+ if(value.startsWith("//")) value="https:"+value;
+ if(value.startsWith("/")) value="https://image.tmdb.org/t/p/w500"+value;
+ return value;
+}
+function getDB(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open("PEAKS_RECAP_STUDIO",1);
+  request.onupgradeneeded=()=>{
+   const database=request.result;
+   if(!database.objectStoreNames.contains("projects"))
+    database.createObjectStore("projects",{keyPath:"id"});
+   if(!database.objectStoreNames.contains("media"))
+    database.createObjectStore("media",{keyPath:"id"});
+  };
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+function store(name,mode="readonly"){
+ return db.transaction(name,mode).objectStore(name);
+}
+function getAll(name){
+ return new Promise((resolve,reject)=>{
+  const r=store(name).getAll();r.onsuccess=()=>resolve(r.result||[]);
+  r.onerror=()=>reject(r.error);
+ });
+}
+function put(name,value){
+ return new Promise((resolve,reject)=>{
+  const r=store(name,"readwrite").put(value);
+  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+ });
+}
+function remove(name,id){
+ return new Promise((resolve,reject)=>{
+  const r=store(name,"readwrite").delete(id);
+  r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);
+ });
+}
+async function saveProject(project){
+ project.updatedAt=new Date().toISOString();
+ await put("projects",project);
+ projects=await getAll("projects");
+}
+async function loadProjects(){
+ projects=await getAll("projects");
+ projects.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+}
+async function loadArchives(){
+ archives={watchlist:[],musiclist:[],comiclist:[],readlist:[]};
+ for(const table of TABLES){
+  const {data,error}=await supabaseClient.from(table)
+   .select("*").eq("user_id",currentUser.id);
+  if(error) throw error;
+  archives[table]=(data||[]).map(row=>({
+   ...(row.data||{}),id:String(row.id),title:row.title||row.data?.title||"",
+   created_at:row.created_at,user_id:row.user_id,_source:table
+  }));
+ }
+}
+async function showApp(){
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("userLabel").textContent=currentUser.email||"";
+ await loadProjects();
+ await loadArchives();
+ render();
+}
+async function signIn(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const message=document.getElementById("loginMessage");
+ if(!email||!password){message.textContent="Enter your email and password.";return;}
+ const btn=document.getElementById("loginBtn");
+ btn.disabled=true;btn.textContent="Signing in…";
+ try{
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error) throw error;
+  currentUser=data.user;
+  await showApp();
+ }catch(e){message.textContent=e.message;}
+ finally{btn.disabled=false;btn.textContent="Sign in to PEAKS";}
+}
+document.getElementById("loginForm").addEventListener("submit",e=>{
+ e.preventDefault();signIn();
+});
+document.getElementById("signupBtn").onclick=async()=>{
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const message=document.getElementById("loginMessage");
+ if(!email||!password){message.textContent="Enter an email and password first.";return;}
+ try{
+  const {error}=await supabaseClient.auth.signUp({email,password});
+  if(error) throw error;
+  message.textContent="Account created. Check your email if confirmation is enabled.";
+ }catch(e){message.textContent=e.message;}
+};
+document.getElementById("logoutBtn").onclick=async()=>{
+ await supabaseClient.auth.signOut();
+ location.reload();
+};
+supabaseClient.auth.onAuthStateChange(async(event,session)=>{
+ if(event==="SIGNED_IN"&&session?.user&&!currentUser){
+  currentUser=session.user;
+  try{await showApp();}catch(e){toast("Archive loading failed: "+e.message);}
+ }
+ if(event==="SIGNED_OUT"){currentUser=null;location.reload();}
+});
 
-    <section class="page" id="page-library">
-      <div class="page-heading"><div><p class="eyebrow">YOUR PERSONAL MATERIALS</p><h1 class="display-title small-title">Media library</h1><p class="subcopy">Add your own photos, clips and audio to your recap workspace.</p></div><label class="btn-primary upload-label">＋ Add media<input id="media-upload" type="file" accept="image/*,video/*,audio/*" multiple hidden></label></div>
-      <div class="notice">Files are stored in this browser using IndexedDB. They are not uploaded to PEAKS or Supabase.</div>
-      <div id="media-grid" class="media-grid"></div>
-    </section>
-    <footer><span>PEAKS: RECAP STUDIO</span><span>AN EXTENSION OF YOUR PRIVATE ARCHIVE · 2026</span></footer>
-  </main>
-</div>
+document.querySelectorAll(".nav").forEach(button=>{
+ button.addEventListener("click",()=>{
+  activePage=button.dataset.page;activeProject=null;
+  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b===button));
+  render();
+ });
+});
 
-<dialog id="project-modal" class="modal">
-<form id="project-form">
-  <div class="modal-head"><div><p class="eyebrow">START A NEW MEMORY REEL</p><h2>Create a recap</h2></div><button type="button" class="x" data-close>×</button></div>
-  <label>Project title<input id="project-title" required maxlength="80" placeholder="December, in little moments"></label>
-  <div class="two-fields"><label>Recap type<select id="project-type"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label><label>Period<input id="project-period" type="month" required></label></div>
-  <label>Include from PEAKS</label><div class="check-grid"><label><input type="checkbox" value="watchlist" checked> Watchlist</label><label><input type="checkbox" value="musiclist" checked> Musiclist</label><label><input type="checkbox" value="comiclist" checked> Comiclist</label><label><input type="checkbox" value="readlist" checked> Readlist</label><label><input type="checkbox" value="personal" checked> Personal media</label></div>
-  <div class="modal-actions"><button type="button" class="btn-outline" data-close>Cancel</button><button class="btn-primary" type="submit">Create project ↗</button></div>
-</form>
-</dialog>
+function render(){
+ if(activePage==="home")return renderHome();
+ if(activePage==="projects")return renderProjects();
+ if(TABLES.includes(activePage))return renderArchive(activePage);
+ if(activePage==="project")return renderProject();
+}
+function head(kicker,title,sub,button=""){
+ return `<div class="page-head"><div><div class="eyebrow">${kicker}</div>
+ <h1 class="serif">${title}</h1><div class="muted">${sub}</div></div>${button}</div>`;
+}
+function renderHome(){
+ const count=TABLES.reduce((n,t)=>n+archives[t].length,0);
+ document.getElementById("main").innerHTML=
+ head("Your creative archive","A year, collected.","Your personal space for making recaps.")+
+ `<div class="stats">
+ <div class="stat"><div class="eyebrow">Projects</div><strong>${projects.length}</strong></div>
+ <div class="stat"><div class="eyebrow">Archive entries</div><strong>${count}</strong></div>
+ <div class="stat"><div class="eyebrow">Your workspace</div><strong>♡</strong></div>
+ </div>
+ <div class="toolbar"><button class="primary" onclick="createProject()">＋ New recap project</button>
+ <button class="secondary" onclick="go('projects')">View all projects →</button></div>
+ <div class="eyebrow" style="margin:28px 0 13px">Recently edited</div>
+ ${projectCards(projects.slice(0,4))}`;
+}
+function go(page){
+ activePage=page;activeProject=null;
+ document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ render();
+}
+function projectCards(list){
+ if(!list.length)return `<div class="empty">No recap projects yet. Create your first one ♡</div>`;
+ return `<div class="grid">${list.map(p=>`
+ <article class="project-card" onclick="openProject('${p.id}')">
+ <div class="project-cover">${p.cover?`<img src="${p.cover}">`:"✧"}</div>
+ <h3>${escapeHTML(p.title)}</h3>
+ <div class="muted" style="font-size:11px">${escapeHTML(p.year||"No year")} · ${p.items.length} entries</div>
+ </article>`).join("")}</div>`;
+}
+function renderProjects(){
+ document.getElementById("main").innerHTML=
+ head("Your workspace","My projects.","Every recap starts somewhere.",
+ `<button class="primary" onclick="createProject()">＋ Create project</button>`)+
+ projectCards(projects);
+}
+async function createProject(){
+ const title=prompt("Give your recap a title:");
+ if(!title?.trim())return;
+ const year=prompt("Which year is this recap for?",String(new Date().getFullYear()));
+ const p={id:crypto.randomUUID(),title:title.trim(),year:year||"",
+ cover:"",note:"",items:[],createdAt:new Date().toISOString(),
+ updatedAt:new Date().toISOString()};
+ await saveProject(p);activeProject=p;activePage="project";render();
+}
+async function openProject(id){
+ activeProject=projects.find(p=>p.id===id);
+ activePage="project";render();
+}
+function renderProject(){
+ const p=projects.find(x=>x.id===activeProject?.id);
+ if(!p){go("projects");return;}
+ activeProject=p;
+ document.getElementById("main").innerHTML=
+ `<div class="toolbar no-print">
+ <button class="secondary" onclick="go('projects')">← Projects</button>
+ <button class="secondary" onclick="window.print()">Print / Save PDF</button>
+ <button class="secondary" onclick="deleteProject('${p.id}')">Delete project</button>
+ </div>`+
+ head("Recap project",escapeHTML(p.title),escapeHTML(p.year||"Your collection"),
+ `<button class="primary no-print" onclick="go('watchlist')">＋ Browse archive</button>`)+
+ `<section class="panel">
+ <div class="eyebrow">Cover image</div>
+ <div class="toolbar no-print">
+ <input type="file" accept="image/*" id="coverUpload" style="max-width:260px">
+ <button class="secondary" onclick="saveCover('${p.id}')">Save cover</button>
+ </div>
+ ${p.cover?`<img src="${p.cover}" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px">`:""}
+ <div class="eyebrow" style="margin-top:22px">Project note</div>
+ <textarea id="projectNote" placeholder="What do you want to remember about this year?">${escapeHTML(p.note||"")}</textarea>
+ <button class="primary no-print" style="margin-top:10px" onclick="saveNote('${p.id}')">Save note</button>
+ </section>
+ <div class="tabs no-print">
+ ${TABLES.map(t=>`<button class="tab ${activeCategory===t?"active":""}" onclick="activeCategory='${t}';renderProject()">${LABELS[t]}</button>`).join("")}
+ </div>
+ <section class="panel">
+ <div class="eyebrow">${LABELS[activeCategory]} · Add from archive</div>
+ <input id="projectSearch" placeholder="Search your PEAKS archive…" oninput="filterProjectArchive()" style="margin:14px 0">
+ <div id="projectArchiveResults">${archiveRows(activeCategory,p)}</div>
+ </section>
+ <section class="panel" style="margin-top:18px">
+ <div class="eyebrow">Your recap · ${p.items.length} entries</div>
+ <div style="margin-top:14px">${projectEntries(p)}</div>
+ </section>`;
+}
+function archiveRows(category,p){
+ const list=archives[category]||[];
+ if(!list.length)return `<div class="empty">No entries found in this archive.</div>`;
+ return list.slice(0,80).map(item=>{
+  const exists=p.items.some(x=>x.source===category&&String(x.id)===String(item.id));
+  const art=getArtwork(item);
+  return `<div class="archive-card" style="margin-bottom:9px">
+  ${art?`<img class="poster" src="${escapeHTML(art)}">`:`<div class="poster-placeholder">♡</div>`}
+  <div class="archive-info"><strong>${escapeHTML(getTitle(item))}</strong>
+  <small>${escapeHTML(item.type||item.status||category)}</small></div>
+  <button onclick="addEntry('${p.id}','${category}','${String(item.id).replace(/'/g,"\\'")}')" ${exists?"disabled":""}>${exists?"Added":"＋ Add"}</button>
+  </div>`;
+ }).join("");
+}
+function filterProjectArchive(){
+ const q=document.getElementById("projectSearch").value.toLowerCase();
+ const p=projects.find(x=>x.id===activeProject.id);
+ const list=(archives[activeCategory]||[]).filter(i=>
+  getTitle(i).toLowerCase().includes(q));
+ document.getElementById("projectArchiveResults").innerHTML=archiveRowsFiltered(list,p,activeCategory);
+}
+function archiveRowsFiltered(list,p,category){
+ if(!list.length)return `<div class="empty">No matching entries.</div>`;
+ return list.slice(0,80).map(item=>{
+  const exists=p.items.some(x=>x.source===category&&String(x.id)===String(item.id));
+  const art=getArtwork(item);
+  return `<div class="archive-card" style="margin-bottom:9px">
+  ${art?`<img class="poster" src="${escapeHTML(art)}">`:`<div class="poster-placeholder">♡</div>`}
+  <div class="archive-info"><strong>${escapeHTML(getTitle(item))}</strong>
+  <small>${escapeHTML(item.type||item.status||category)}</small></div>
+  <button onclick="addEntry('${p.id}','${category}','${String(item.id).replace(/'/g,"\\'")}')" ${exists?"disabled":""}>${exists?"Added":"＋ Add"}</button>
+  </div>`;
+ }).join("");
+}
+async function addEntry(projectId,category,itemId){
+ const p=projects.find(x=>x.id===projectId);
+ const item=archives[category].find(x=>String(x.id)===String(itemId));
+ if(!p||!item)return;
+ if(p.items.some(x=>x.source===category&&String(x.id)===String(item.id)))return;
+ p.items.push({id:String(item.id),source:category,title:getTitle(item),
+ artwork:getArtwork(item),note:"",addedAt:new Date().toISOString()});
+ await saveProject(p);activeProject=p;renderProject();toast("Added to your recap ♡");
+}
+function projectEntries(p){
+ if(!p.items.length)return `<div class="empty">Your recap is waiting for its first memory.</div>`;
+ return p.items.map((item,index)=>`
+ <div class="entry">
+ ${item.artwork?`<img src="${escapeHTML(item.artwork)}">`:`<div class="poster-placeholder">♡</div>`}
+ <div class="details">
+ <strong>${escapeHTML(item.title)}</strong>
+ <small>${escapeHTML(LABELS[item.source]||item.source)}</small>
+ <textarea placeholder="Add a little note about this entry…" onblur="saveEntryNote('${p.id}',${index},this.value)">${escapeHTML(item.note||"")}</textarea>
+ </div>
+ <button onclick="removeEntry('${p.id}',${index})">Remove</button>
+ </div>`).join("");
+}
+async function saveEntryNote(id,index,value){
+ const p=projects.find(x=>x.id===id);if(!p)return;
+ p.items[index].note=value;await saveProject(p);
+}
+async function removeEntry(id,index){
+ const p=projects.find(x=>x.id===id);if(!p)return;
+ p.items.splice(index,1);await saveProject(p);activeProject=p;renderProject();
+}
+async function saveNote(id){
+ const p=projects.find(x=>x.id===id);if(!p)return;
+ p.note=document.getElementById("projectNote").value;
+ await saveProject(p);toast("Note saved.");
+}
+async function saveCover(id){
+ const file=document.getElementById("coverUpload").files[0];
+ if(!file)return toast("Choose an image first.");
+ if(file.size>3*1024*1024)return toast("Please choose an image under 3 MB.");
+ const p=projects.find(x=>x.id===id);
+ const reader=new FileReader();
+ reader.onload=async()=>{
+  p.cover=reader.result;await saveProject(p);activeProject=p;renderProject();
+  toast("Cover saved.");
+ };
+ reader.readAsDataURL(file);
+}
+async function deleteProject(id){
+ if(!confirm("Delete this recap project?"))return;
+ await remove("projects",id);await loadProjects();activePage="projects";render();
+}
+function renderArchive(category){
+ const list=archives[category]||[];
+ document.getElementById("main").innerHTML=
+ head("Connected PEAKS archive",LABELS[category],
+ "Browse your existing saved entries. Your archive is read-only here.")+
+ `<div class="toolbar"><input id="archiveSearch" placeholder="Search this archive…" oninput="filterArchive('${category}')" style="max-width:340px">
+ <button class="secondary" onclick="go('projects')">My projects →</button></div>
+ <div id="archiveRows">${archiveRowsForPage(list,category)}</div>`;
+}
+function archiveRowsForPage(list,category){
+ if(!list.length)return `<div class="empty">No entries in this archive yet.</div>`;
+ return `<div class="grid">${list.map(item=>{
+  const art=getArtwork(item);
+  return `<div class="archive-card">
+  ${art?`<img class="poster" src="${escapeHTML(art)}">`:`<div class="poster-placeholder">♡</div>`}
+  <div class="archive-info"><strong>${escapeHTML(getTitle(item))}</strong>
+  <small>${escapeHTML(item.type||item.status||category)}</small></div>
+  </div>`;
+ }).join("")}</div>`;
+}
+function filterArchive(category){
+ const q=document.getElementById("archiveSearch").value.toLowerCase();
+ const list=archives[category].filter(i=>getTitle(i).toLowerCase().includes(q));
+ document.getElementById("archiveRows").innerHTML=archiveRowsForPage(list,category);
+}
 
-<dialog id="detail-modal" class="modal detail-modal">
-<div class="modal-head"><div><p class="eyebrow">RECAP PROJECT</p><h2 id="detail-title">Project</h2></div><button class="x" data-detail-close>×</button></div>
-<div id="detail-body"></div>
-</dialog>
-<div id="toast" class="toast" role="status"></div>
-<script type="module" src="assets/js/app.js"></script>
-</body></html>
+/* Restore an existing PEAKS login session on page load. */
+(async()=>{
+ try{
+  db=await getDB();
+  const {data:{session}}=await supabaseClient.auth.getSession();
+  if(session?.user){
+   currentUser=session.user;
+   await showApp();
+  }
+ }catch(e){
+  document.getElementById("loginMessage").textContent=
+   "Could not connect: "+e.message;
+ }
+})();
+</script>
+</body>
+</html>
