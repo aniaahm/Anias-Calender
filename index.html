@@ -1,687 +1,1498 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PEAKS — Recap Studio</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANIA'S PERSONAL CALENDAR — WALENDER~</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 140'%3E%3Cdefs%3E%3Cpattern id='wd' width='12' height='12' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='3' cy='3' r='1.5' fill='%236F6A6A'/%3E%3Ccircle cx='9' cy='9' r='1.5' fill='%236F6A6A'/%3E%3C/pattern%3E%3Cg id='w'%3E%3Cpath d='M 28 74 C 12 72 6 58 10 44 C 14 30 28 22 44 16 C 60 10 74 2 84 -8 C 93 -16 108 -13 113 -2 C 118 9 115 24 105 33 C 99 38 92 41 85 42 C 95 43 103 49 104 58 C 105 67 97 74 86 76 C 93 80 96 88 92 95 C 87 103 75 106 62 104 C 50 102 41 97 35 92 C 26 94 17 90 12 83' fill='url(%23wd)' stroke='%234A4545' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M 35 92 C 47 89 54 78 52 66 C 50 55 39 50 29 53 C 20 56 17 65 21 72 C 24 77 31 77 34 73' fill='none' stroke='%234A4545' stroke-width='2.2' stroke-linecap='round'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23w' transform='translate(126,24) scale(-1,1)'/%3E%3Cuse href='%23w' transform='translate(134,24)'/%3E%3C/svg%3E" />
 
-:root{
-  --bg:#f9f8f6;--paper:#fff;--ink:#242321;--muted:#898781;
-  --line:#e9e6e1;--pink:#f5dce5;--green:#e1eadf;
-  --yellow:#fff4ad;--brown:#b9a18e;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.topbar{height:68px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line)}
-.logo{font-family:'Instrument Serif';font-size:28px}
-.logo span{color:#b88b9d}
-.small{font-size:12px;color:var(--muted)}
-main{max-width:1450px;margin:auto;padding:28px 4% 70px}
-h1,h2,h3,p{margin-top:0}
-h1{font:42px 'Instrument Serif';margin-bottom:5px}
-h2{font:27px 'Instrument Serif'}
-button{border:0;border-radius:10px;padding:11px 16px;background:#242321;color:#fff}
-button.secondary{background:#fff;color:#333;border:1px solid var(--line)}
-button.soft{background:var(--pink);color:#49363e}
-button:disabled{opacity:.4;cursor:not-allowed}
-input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#242321}
-label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
-.field{margin-bottom:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
-.hidden{display:none!important}
-#auth{max-width:430px;margin:80px auto}
-#auth .card{padding:28px}
-.workspace{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;margin-top:25px}
-.sidebar{display:flex;flex-direction:column;gap:14px}
-.preview-area{min-width:0}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:20px 0}
-.tab{background:#fff;color:#555;border:1px solid var(--line);padding:12px 5px;font-size:12px}
-.tab.active{background:#242321;color:#fff}
-#entryList{max-height:390px;overflow:auto;margin-top:12px}
-.entry{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f0eeeb;align-items:center}
-.entry img{width:43px;height:54px;object-fit:cover;border-radius:5px;background:#eee}
-.entry input{width:auto}
-.entry .entry-title{font-size:12px;font-weight:600}
-.entry .entry-sub{font-size:10px;color:var(--muted);margin-top:3px}
-.canvas-wrap{background:#eae7e2;border-radius:16px;padding:16px;display:flex;justify-content:center;align-items:center;min-height:380px}
-canvas{max-width:100%;max-height:72vh;width:auto;height:auto;object-fit:contain;box-shadow:0 8px 35px #0002;background:white}
-.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
-.project-list{display:flex;gap:8px;flex-wrap:wrap}
-.project-chip{background:#f5f2ef;color:#514d48;border:1px solid var(--line);font-size:12px}
-#status{font-size:12px;color:#777;margin-top:12px;min-height:18px}
-@media(max-width:850px){
- .workspace{grid-template-columns:1fr}
- .sidebar{order:2}
- .preview-area{order:1}
- .canvas-wrap{min-height:280px}
- h1{font-size:34px}
-}
-@media(max-width:480px){
- main{padding:20px 14px 50px}
- .tabs{grid-template-columns:repeat(2,1fr)}
- .controls{grid-template-columns:1fr}
- .topbar{padding:0 14px}
-}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Playfair+Display:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-color: #FFF8FA;
+      --cal-bg: #FFFDFC;
+      --surface-color: #FFFFFF;
+      --text-color: #4A3330;
+      --text-muted: #7C605B;
+      --accent-color: #D48DA3;
+      --border-color: #EAD2DC;
+      --font-heading: 'Instrument Serif', Georgia, serif;
+      --font-date: 'Instrument Serif', Georgia, serif;
+      --font-entry: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --radius-card: 20px;
+      --radius-cell: 14px;
+      --radius-entry: 12px;
+      --deco-opacity: 1;
+      --bg-image-custom: none;
+      --bg-size: cover;
+      --bg-position: center;
+      --shadow: 0 10px 28px rgba(74, 51, 48, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    /* Stationery gingham + polka-dot paper background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: var(--deco-opacity);
+      background-image:
+        var(--bg-image-custom),
+        repeating-linear-gradient(
+          45deg,
+          rgba(243, 200, 215, 0.24) 0px,
+          rgba(243, 200, 215, 0.24) 14px,
+          transparent 14px,
+          transparent 28px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(243, 200, 215, 0.16) 0px,
+          rgba(243, 200, 215, 0.16) 14px,
+          transparent 14px,
+          transparent 28px
+        ),
+        radial-gradient(rgba(212, 141, 163, 0.35) 1.25px, transparent 1.25px);
+      background-size: var(--bg-size), auto, auto, 24px 24px;
+      background-position: var(--bg-position), 0 0, 0 0, 0 0;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.88), rgba(0,0,0,0.28) 55%, rgba(0,0,0,0.72));
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 16px 72px;
+    }
+
+    .heading-font { font-family: var(--font-heading); font-weight: 400; margin: 0; line-height: 1.05; }
+    .script-font { font-family: 'Covered By Your Grace', cursive; color: var(--accent-color); }
+
+    .topbar {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .wing-header-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wing-svg {
+      width: 68px;
+      height: 58px;
+      flex: 0 0 auto;
+      overflow: visible;
+      opacity: var(--deco-opacity);
+      filter: drop-shadow(0 3px 8px rgba(74, 51, 48, 0.08));
+    }
+
+    .todo-item {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-color);
+      border-radius: var(--radius-entry);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+    .todo-text {
+      font-size: 0.88rem;
+      word-break: break-word;
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      padding: 14px 2px 10px;
+    }
+
+    .nav-btn {
+      flex: 0 0 auto;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { border-color: var(--accent-color); color: var(--text-color); }
+    .nav-btn.active {
+      background: var(--text-color);
+      color: var(--bg-color);
+      border-color: var(--text-color);
+    }
+
+    .card {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.83rem;
+      color: var(--text-color);
+      font-family: inherit;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent-color);
+      background: var(--surface-color);
+    }
+
+    .btn {
+      background: var(--text-color);
+      color: var(--bg-color);
+      border: 1px solid var(--text-color);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.81rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-ghost {
+      background: var(--bg-color);
+      color: var(--text-color);
+      border-color: var(--border-color);
+    }
+    .btn-ghost:hover { border-color: var(--accent-color); }
+    .btn-sm { padding: 6px 11px; font-size: 0.76rem; border-radius: 10px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Full-width Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--cal-bg);
+      padding: 10px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-color);
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+    .cal-cell {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-cell);
+      min-height: 116px;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+    .cal-cell:hover { border-color: var(--accent-color); transform: translateY(-1px); }
+    .cal-cell.muted { opacity: 0.42; background: var(--bg-color); }
+    .cal-cell.today {
+      border: 1.5px solid var(--accent-color);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color) 24%, transparent);
+    }
+    .cal-cell.selected { outline: 2px solid var(--text-color); outline-offset: -2px; }
+    .cal-date-num {
+      font-family: var(--font-date);
+      font-size: 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .entry-mini {
+      background: var(--bg-color);
+      border-left: 3px solid var(--accent-color);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      font-family: var(--font-entry);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .entry-mini.done { text-decoration: line-through; opacity: 0.65; }
+
+    /* Slide-over Daily Detail Panel */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 51, 48, 0.34);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 55;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      background: var(--surface-color);
+      border-left: 1px solid var(--border-color);
+      width: min(460px, 100vw);
+      height: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      box-shadow: -12px 0 40px rgba(74, 51, 48, 0.16);
+    }
+
+    .entry-card {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-color);
+      border-radius: var(--radius-entry);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .entry-card.done { opacity: 0.72; }
+    .entry-title {
+      font-family: var(--font-entry);
+      font-size: 0.94rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    .entry-thumbs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .entry-thumbs img {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Stickers Canvas Layer */
+    #cal-stickers-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+    .placed-sticker {
+      position: absolute;
+      pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 4px 10px rgba(74, 51, 48, 0.16));
+    }
+    .placed-sticker:active { cursor: grabbing; }
+    .placed-sticker img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: 8px;
+    }
+    .sticker-btn {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 1.4rem;
+      color: var(--text-color);
+    }
+    .sticker-btn:hover { border-color: var(--accent-color); background: var(--surface-color); }
+    .sticker-btn img { width: 40px; height: 40px; object-fit: contain; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 51, 48, 0.36);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 65;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      max-width: 720px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(74, 51, 48, 0.22);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 26px 14px;
+      border: 1px dashed var(--border-color);
+      border-radius: 14px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .status-note { font-size: 0.78rem; color: var(--text-muted); margin: 0; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-color);
+      color: var(--bg-color);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      .wing-svg { width: 48px; height: 42px; }
+      .cal-grid { gap: 4px; padding: 6px; }
+      .cal-cell { min-height: 72px; padding: 4px; }
+      .entry-mini { font-size: 0.62rem; padding: 1px 4px; }
+    }
+  </style>
 </head>
 <body>
+  <!-- Shared SVG Pattern for Polka-Dot Wing -->
+  <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+    <defs>
+      <pattern id="wingPolkaDots" width="12" height="12" patternUnits="userSpaceOnUse">
+        <circle cx="3" cy="3" r="1.45" fill="#6F6A6A" />
+        <circle cx="9" cy="9" r="1.45" fill="#6F6A6A" />
+      </pattern>
+      <!-- Reusable Wing Path: spiral curl + 3 scalloped feathers -->
+      <g id="polkaWingShape">
+        <path
+          d="M 28 74 C 12 72 6 58 10 44 C 14 30 28 22 44 16 C 60 10 74 2 84 -8 C 93 -16 108 -13 113 -2 C 118 9 115 24 105 33 C 99 38 92 41 85 42 C 95 43 103 49 104 58 C 105 67 97 74 86 76 C 93 80 96 88 92 95 C 87 103 75 106 62 104 C 50 102 41 97 35 92 C 26 94 17 90 12 83"
+          fill="url(#wingPolkaDots)"
+          stroke="#4A4545"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M 35 92 C 47 89 54 78 52 66 C 50 55 39 50 29 53 C 20 56 17 65 21 72 C 24 77 31 77 34 73"
+          fill="none"
+          stroke="#4A4545"
+          stroke-width="2.1"
+          stroke-linecap="round"
+        />
+      </g>
+    </defs>
+  </svg>
 
-<header class="topbar">
-  <div class="logo">PEAKS <span> / RECAP STUDIO</span></div>
-  <div class="row">
-    <span class="small" id="userLabel"></span>
-    <button class="secondary hidden" id="logoutBtn" onclick="logout()">Log out</button>
-  </div>
-</header>
-
-<section id="auth">
-  <div class="card">
-    <p class="small">YOUR PERSONAL CREATIVE ARCHIVE</p>
-    <h1>Welcome back.</h1>
-    <p class="small">Sign in using your existing PEAKS account.</p>
-    <div class="field"><label>Email</label><input id="email" type="email" placeholder="Your email"></div>
-    <div class="field"><label>Password</label><input id="password" type="password" placeholder="Your password"></div>
-    <button style="width:100%" onclick="signIn()">Sign in to PEAKS</button>
-    <div id="authStatus" class="small" style="margin-top:12px"></div>
-  </div>
-</section>
-
-<main id="app" class="hidden">
-  <div class="row" style="justify-content:space-between">
-    <div>
-      <p class="small">A LITTLE COLLECTION OF YOUR MONTH</p>
-      <h1>Make a recap.</h1>
-      <p class="small">Four archives. Four individual creative projects.</p>
-    </div>
-    <button class="secondary" onclick="newProject()">＋ New project</button>
-  </div>
-
-  <div class="project-list" id="projectList"></div>
-
-  <div class="tabs">
-    <button class="tab active" data-type="music" onclick="changeType('music')">♫ Music</button>
-    <button class="tab" data-type="watch" onclick="changeType('watch')">▣ Watchlist</button>
-    <button class="tab" data-type="comic" onclick="changeType('comic')">▤ Comics</button>
-    <button class="tab" data-type="read" onclick="changeType('read')">▧ Reading</button>
-  </div>
-
-  <div class="workspace">
-    <aside class="sidebar">
-      <section class="card">
-        <h2>01. Your recap</h2>
-        <div class="field"><label>Project name</label><input id="projectName" value="My Monthly Recap" oninput="updateProject()"></div>
-        <div class="controls">
-          <div class="field"><label>Month</label><select id="month" onchange="updateProject()"></select></div>
-          <div class="field"><label>Year</label><input id="year" type="number" value="2026" onchange="updateProject()"></div>
+  <div class="shell">
+    <!-- HEADER WITH MIRRORED POLKA-DOT WING SVG PAIR -->
+    <header class="topbar">
+      <div class="wing-header-lockup">
+        <svg class="wing-svg" viewBox="-4 -24 134 140" aria-hidden="true">
+          <use href="#polkaWingShape" transform="translate(126, 0) scale(-1, 1)" />
+        </svg>
+        <div>
+          <h1 class="heading-font" style="font-size:clamp(1.9rem,4vw,2.6rem);">ANIA'S PERSONAL CALENDAR</h1>
+          <p class="script-font" style="font-size:1.18rem;margin:2px 0 0;">WALENDER~ · personal planner ♡</p>
         </div>
-        <div class="field"><label>Canvas format</label>
-          <select id="format" onchange="render()">
-            <option value="portrait">Portrait · 9:16</option>
-            <option value="landscape">Landscape · 16:9</option>
-            <option value="square">Square · 1:1</option>
-          </select>
-        </div>
-        <div class="field"><label>Background colour</label><input id="background" type="color" value="#fff4ad" oninput="render()"></div>
-        <div class="field"><label>Main heading</label><input id="heading" value="My Top 5" oninput="render()"></div>
-        <div class="field"><label>Subtitle</label><input id="subtitle" value="little moments of the month" oninput="render()"></div>
-      </section>
+        <svg class="wing-svg" viewBox="-4 -24 134 140" aria-hidden="true">
+          <use href="#polkaWingShape" />
+        </svg>
+      </div>
 
-      <section class="card">
-        <h2>02. Your archive</h2>
-        <p class="small" id="archiveDescription">Select entries to include in your recap.</p>
+      <div class="row">
+        <button class="btn btn-sm" onclick="openEntryModal(selectedDate)">
+          <i class="fa-solid fa-plus"></i> New Entry
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="openTodosModal()">
+          <i class="fa-solid fa-list-check"></i> To-Do Lists
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="openCategoriesModal()">
+          <i class="fa-solid fa-tags"></i> Categories
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="openSettingsModal()">
+          <i class="fa-solid fa-sliders"></i> Settings &amp; Stickers
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="openMdlModal()">
+          <i class="fa-solid fa-clapperboard"></i> MDL Calendar
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION BAR STRICTLY TO CALENDAR ONLY -->
+    <nav class="nav-bar" aria-label="Primary navigation">
+      <button class="nav-btn active" onclick="goToday()">Calendar</button>
+    </nav>
+
+    <!-- CALENDAR VIEW -->
+    <section class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px;">
         <div class="row">
-          <button class="secondary" onclick="selectAll(true)">Select all</button>
-          <button class="secondary" onclick="selectAll(false)">Clear</button>
-          <button class="soft" onclick="loadArchive()">↻ Refresh</button>
+          <button class="btn btn-ghost btn-sm" onclick="shiftCal(-1)" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+          <h2 class="heading-font" id="cal-heading" style="font-size:2.1rem;min-width:170px;text-align:center;">Month Year</h2>
+          <button class="btn btn-ghost btn-sm" onclick="shiftCal(1)" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+          <button class="btn btn-sm" onclick="goToday()">Today</button>
         </div>
-        <div id="entryList"><p class="small">Loading your archive…</p></div>
-      </section>
-
-      <section class="card">
-        <h2>03. Add your own media</h2>
-        <p class="small">Upload an image or video to use in your design.</p>
-        <div class="field"><input type="file" id="mediaUpload" accept="image/*,video/*" multiple></div>
-        <p class="small">Uploaded files are kept in this browser session. Save your original files separately.</p>
-      </section>
-
-      <section class="card">
-        <h2>04. Save & export</h2>
-        <div class="actions">
-          <button onclick="saveProject()">Save project</button>
-          <button class="secondary" onclick="exportPhoto()">Download PNG</button>
-          <button class="soft" onclick="exportVideo()">Create video</button>
+        <div class="row">
+          <button class="nav-btn active" id="cal-mode-month" onclick="setCalMode('month')">Month</button>
+          <button class="nav-btn" id="cal-mode-week" onclick="setCalMode('week')">Week</button>
+          <button class="nav-btn" id="cal-mode-day" onclick="setCalMode('day')">Day</button>
         </div>
-        <div id="status"></div>
-      </section>
-    </aside>
+      </div>
 
-    <section class="preview-area">
-      <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:12px">
-          <div><h2 style="margin-bottom:2px">Live preview</h2><span class="small" id="templateName">Vinyl editorial</span></div>
-          <span class="small" id="selectedCount">0 selected</span>
-        </div>
-        <div class="canvas-wrap"><canvas id="poster" width="900" height="1200"></canvas></div>
-        <p class="small" style="margin:12px 0 0">Your design updates as you edit. The exported image/video uses the full canvas resolution.</p>
+      <div class="row" style="margin-bottom:12px;">
+        <input id="cal-search" class="input" style="flex:1 1 200px;" placeholder="Search entries..." oninput="renderCalendarView()" />
+        <select id="cal-category-filter" class="select" style="width:auto;" onchange="renderCalendarView()"></select>
+      </div>
+
+      <div style="position:relative;" id="cal-canvas-wrap">
+        <div id="cal-dow" class="cal-grid"></div>
+        <div id="cal-grid" class="cal-grid" style="margin-top:6px;"></div>
+        <div id="cal-stickers-layer"></div>
       </div>
     </section>
   </div>
-</main>
 
-<script>
-const SUPABASE_URL = "https://xvqwderaoziwuxeidmbh.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_ZDhyh_ZlrPfCdAXPcIJUGw_isJ3y0KO";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  <!-- SLIDE-OVER DAILY DETAIL PANEL (UNLIMITED ENTRIES) -->
+  <div id="day-drawer" class="drawer-backdrop" onclick="if(event.target===this)closeDayDrawer()">
+    <aside class="drawer-panel" aria-label="Daily Entries">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h3 class="heading-font" id="day-panel-title" style="font-size:1.85rem;">Date</h3>
+          <span class="badge" id="day-panel-count">0 entries</span>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm" onclick="openEntryModal(selectedDate)"><i class="fa-solid fa-plus"></i> Add</button>
+          <button class="btn btn-ghost btn-sm" onclick="closeDayDrawer()">Close</button>
+        </div>
+      </div>
+      <div id="day-panel-entries" class="stack"></div>
+    </aside>
+  </div>
 
-const TABLES = {
-  music:"musiclist",
-  watch:"watchlist",
-  comic:"comiclist",
-  read:"readlist"
-};
+  <!-- ENTRY MODAL -->
+  <div id="entry-modal" class="modal-backdrop" onclick="if(event.target===this)closeEntryModal()">
+    <div class="modal-card stack">
+      <div class="row" style="justify-content:space-between;">
+        <h3 class="heading-font" id="entry-modal-title" style="font-size:1.9rem;">Calendar Entry</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeEntryModal()">Close</button>
+      </div>
+      <form id="entry-form" class="stack" onsubmit="saveEntry(event)">
+        <input type="hidden" id="entry-id" />
+        <label>Title <input id="entry-title" class="input" placeholder="Optional if attaching images" /></label>
+        <div class="grid-2">
+          <label>Date <input id="entry-date" type="date" class="input" required /></label>
+          <label>Category <select id="entry-category" class="select"></select></label>
+        </div>
+        <div class="grid-2">
+          <label>Start Time <input id="entry-start" type="time" class="input" /></label>
+          <label>End Time <input id="entry-end" type="time" class="input" /></label>
+        </div>
+        <div class="grid-2">
+          <label>Custom Colour <input id="entry-color" type="color" class="input" style="height:38px;padding:3px;" value="#D48DA3" /></label>
+          <label>Reminder <input id="entry-reminder" class="input" placeholder="e.g. 15m before" /></label>
+        </div>
+        <label>Description <textarea id="entry-desc" rows="2" class="textarea" placeholder="Details..."></textarea></label>
+        <label>Additional Notes <textarea id="entry-notes" rows="2" class="textarea" placeholder="Extra notes..."></textarea></label>
+        <div class="row">
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+            <i class="fa-solid fa-image"></i> Attach Images (Multiple)
+            <input type="file" id="entry-images-input" accept="image/*" multiple style="display:none;" onchange="handleEntryImages(event)" />
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="toggleInlineStickerPicker()">
+            <i class="fa-solid fa-heart"></i> Sticker Drawer
+          </button>
+          <label class="badge" style="cursor:pointer;">
+            <input type="checkbox" id="entry-completed" /> Completed
+          </label>
+        </div>
+        <div id="entry-images-preview" class="entry-thumbs"></div>
+        <div id="entry-stickers-preview" class="row"></div>
+        <div id="inline-sticker-drawer" class="card" style="display:none;background:var(--bg-color);box-shadow:none;"></div>
+        <div class="row" style="justify-content:flex-end;">
+          <button type="submit" class="btn">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-const LABELS = {
-  music:"Music Recap",
-  watch:"Watchlist Recap",
-  comic:"Comic Recap",
-  read:"Reading Recap"
-};
+  <!-- CATEGORIES MODAL -->
+  <div id="categories-modal" class="modal-backdrop" onclick="if(event.target===this)closeCategoriesModal()">
+    <div class="modal-card stack">
+      <div class="row" style="justify-content:space-between;">
+        <h3 class="heading-font" style="font-size:1.95rem;">Categories</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeCategoriesModal()">Close</button>
+      </div>
+      <form class="row" onsubmit="addCategory(event)">
+        <input id="cat-name-input" class="input" style="flex:1 1 180px;" placeholder="Category name (e.g. Study, Personal)" required />
+        <input id="cat-icon-input" class="input" style="flex:0 0 74px;" placeholder="♡" value="♡" />
+        <input id="cat-color-input" type="color" class="input" style="flex:0 0 56px;height:38px;padding:2px;" value="#D48DA3" />
+        <button class="btn btn-sm" type="submit"><i class="fa-solid fa-plus"></i> Add</button>
+      </form>
+      <div id="category-delete-prompt" class="entry-card" style="display:none;"></div>
+      <div id="category-manager-list" class="stack"></div>
+    </div>
+  </div>
 
-const TEMPLATES = {
-  music:"Vinyl editorial",
-  watch:"Cinema scrapbook",
-  comic:"Comic panels",
-  read:"Reading journal"
-};
+  <!-- SETTINGS & STICKER DRAWER MODAL -->
+  <div id="settings-modal" class="modal-backdrop" onclick="if(event.target===this)closeSettingsModal()">
+    <div class="modal-card stack">
+      <div class="row" style="justify-content:space-between;">
+        <h3 class="heading-font" style="font-size:1.95rem;">Settings &amp; Sticker Drawer</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeSettingsModal()">Close</button>
+      </div>
 
-let currentUser = null;
-let currentType = "music";
-let archives = {music:[],watch:[],comic:[],read:[]};
-let selected = new Set();
-let projects = [];
-let currentProjectId = null;
-let uploadedMedia = [];
-let imageCache = {};
+      <!-- Sticker Drawer -->
+      <div class="card stack" style="background:var(--bg-color);box-shadow:none;">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <strong>Sticker Drawer</strong>
+            <p class="status-note">Click to place on active month canvas; drag on calendar to move.</p>
+          </div>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            <i class="fa-solid fa-upload"></i> Upload Sticker
+            <input type="file" accept="image/*" style="display:none;" onchange="uploadCustomSticker(event)" />
+          </label>
+        </div>
+        <div id="sticker-drawer-grid" class="sticker-grid"></div>
+      </div>
 
-const canvas = document.getElementById("poster");
-const ctx = canvas.getContext("2d");
+      <!-- Appearance Customisation -->
+      <div class="card stack" style="background:var(--bg-color);box-shadow:none;">
+        <strong>Appearance Customisation</strong>
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" onclick="applyPreset('blush')">Blush Stationery</button>
+          <button class="btn btn-ghost btn-sm" onclick="applyPreset('matcha')">Cream &amp; Sage</button>
+          <button class="btn btn-ghost btn-sm" onclick="applyPreset('cocoa')">Warm Mocha</button>
+          <button class="btn btn-ghost btn-sm" onclick="applyPreset('midnight')">Midnight Plum (Dark)</button>
+        </div>
+        <div class="grid-2">
+          <label>Background <input type="color" id="pref-bg" class="input" style="height:36px;padding:2px;" onchange="updatePrefs()" /></label>
+          <label>Calendar BG <input type="color" id="pref-cal-bg" class="input" style="height:36px;padding:2px;" onchange="updatePrefs()" /></label>
+          <label>Surface <input type="color" id="pref-surface" class="input" style="height:36px;padding:2px;" onchange="updatePrefs()" /></label>
+          <label>Text <input type="color" id="pref-text" class="input" style="height:36px;padding:2px;" onchange="updatePrefs()" /></label>
+          <label>Accent <input type="color" id="pref-accent" class="input" style="height:36px;padding:2px;" onchange="updatePrefs()" /></label>
+          <label>Border <input type="color" id="pref-border" class="input" style="height:36px;padding:2px;" onchange="updatePrefs()" /></label>
+        </div>
+        <div class="grid-2">
+          <label>Headings Font
+            <select id="pref-font-heading" class="select" onchange="updatePrefs()">
+              <option value="'Instrument Serif', Georgia, serif">Instrument Serif</option>
+              <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+              <option value="'Covered By Your Grace', cursive">Covered By Your Grace</option>
+              <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+            </select>
+          </label>
+          <label>Dates Font
+            <select id="pref-font-date" class="select" onchange="updatePrefs()">
+              <option value="'Instrument Serif', Georgia, serif">Instrument Serif</option>
+              <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+              <option value="'DM Sans', sans-serif">DM Sans</option>
+              <option value="'Covered By Your Grace', cursive">Covered By Your Grace</option>
+            </select>
+          </label>
+          <label>Entry Titles Font
+            <select id="pref-font-entry" class="select" onchange="updatePrefs()">
+              <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+              <option value="'DM Sans', sans-serif">DM Sans</option>
+              <option value="'Instrument Serif', Georgia, serif">Instrument Serif</option>
+            </select>
+          </label>
+          <label>Body Font
+            <select id="pref-font-body" class="select" onchange="updatePrefs()">
+              <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+              <option value="'DM Sans', sans-serif">DM Sans</option>
+              <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2">
+          <label>Card Radius <input type="range" id="pref-radius-card" min="8" max="32" onchange="updatePrefs()" /></label>
+          <label>Cell Radius <input type="range" id="pref-radius-cell" min="4" max="24" onchange="updatePrefs()" /></label>
+          <label>Entry Radius <input type="range" id="pref-radius-entry" min="4" max="22" onchange="updatePrefs()" /></label>
+          <label>Decorations Opacity <input type="range" id="pref-deco" min="0" max="1" step="0.05" onchange="updatePrefs()" /></label>
+        </div>
+        <div class="row">
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+            Upload BG Image <input type="file" accept="image/*" style="display:none;" onchange="uploadBackgroundImage(event)" />
+          </label>
+          <button class="btn btn-ghost btn-sm" onclick="removeBackgroundImage()">Remove BG</button>
+          <select id="pref-bg-size" class="select" style="width:auto;" onchange="updatePrefs()">
+            <option value="cover">Cover</option>
+            <option value="contain">Contain</option>
+            <option value="auto">Tile</option>
+          </select>
+          <select id="pref-bg-pos" class="select" style="width:auto;" onchange="updatePrefs()">
+            <option value="center">Center</option>
+            <option value="top">Top</option>
+            <option value="bottom">Bottom</option>
+          </select>
+        </div>
+      </div>
 
-const monthSelect = document.getElementById("month");
-const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-monthNames.forEach((m,i)=>{
-  const o=document.createElement("option");
-  o.value=i;o.textContent=m;monthSelect.appendChild(o);
-});
-monthSelect.value=new Date().getMonth();
-document.getElementById("year").value=new Date().getFullYear();
+      <!-- Backup -->
+      <div class="card stack" style="background:var(--bg-color);box-shadow:none;">
+        <strong>Backup &amp; Restore</strong>
+        <div class="row">
+          <button class="btn btn-sm" onclick="exportBackup()"><i class="fa-solid fa-download"></i> Export JSON</button>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+            <i class="fa-solid fa-upload"></i> Import JSON
+            <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
 
-function setStatus(message){
-  document.getElementById("status").textContent=message;
-}
+  <!-- SEPARATE MDL CALENDAR MODAL (MDL-ONLY SNAPSHOT / PROXY) -->
+  <div id="mdl-modal" class="modal-backdrop" onclick="if(event.target===this)closeMdlModal()">
+    <div class="modal-card stack">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h3 class="heading-font" style="font-size:1.95rem;">MDL Calendar</h3>
+          <p class="status-note">Separate from personal calendar. Local hide/show never modifies your MDL account.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeMdlModal()">Close</button>
+      </div>
+      <div class="card" style="background:var(--bg-color);box-shadow:none;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <strong style="font-size:0.86rem;">Direct MyDramaList Episode Calendar</strong>
+          <p class="status-note">Open the live schedule on MyDramaList in a new tab.</p>
+        </div>
+        <a class="btn btn-sm" href="https://mydramalist.com/episode-calendar" target="_blank" rel="noopener">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open MDL Episode Calendar
+        </a>
+      </div>
+      <div class="row">
+        <button class="btn btn-sm" onclick="syncMdlCalendar(true)"><i class="fa-solid fa-rotate"></i> Sync Now</button>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+          <i class="fa-solid fa-file-import"></i> Import MDL Snapshot
+          <input type="file" accept=".json,.ics,.csv" style="display:none;" onchange="importMdlFeedFile(event)" />
+        </label>
+        <button class="btn btn-ghost btn-sm" onclick="restoreAllHiddenMdl()">Restore Hidden</button>
+      </div>
+      <label>Optional Private MDL Proxy URL
+        <input id="mdl-endpoint-input" class="input" placeholder="https://your-worker.example.com/mdl-calendar" onchange="saveMdlEndpoint()" />
+      </label>
+      <div class="row">
+        <span class="badge" id="mdl-sync-status">Last successful sync: never</span>
+        <span class="badge" id="mdl-hidden-count">0 hidden</span>
+      </div>
+      <div id="mdl-error-banner" class="empty" style="display:none;"></div>
+      <div id="mdl-list" class="stack"></div>
+    </div>
+  </div>
 
-async function signIn(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  const status=document.getElementById("authStatus");
-  status.textContent="Signing in…";
-  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
-  if(error){status.textContent=error.message;return;}
-  await startApp(data.session);
-}
+  <!-- TO-DO LISTS MODAL (DAILY / WEEKLY / MONTHLY) -->
+  <div id="todos-modal" class="modal-backdrop" onclick="if(event.target===this)closeTodosModal()">
+    <div class="modal-card stack">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h3 class="heading-font" style="font-size:1.95rem;">To-Do Lists</h3>
+          <p class="status-note">Organise tasks by day, week, or month — saved locally in IndexedDB.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeTodosModal()">Close</button>
+      </div>
 
-async function startApp(session){
-  currentUser=session?.user||null;
-  if(!currentUser)return;
-  document.getElementById("auth").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
-  document.getElementById("logoutBtn").classList.remove("hidden");
-  document.getElementById("userLabel").textContent=currentUser.email||"Signed in";
-  await loadArchive();
-  loadProjects();
-  newProject(false);
-  render();
-}
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <button class="nav-btn active" id="todo-tab-daily" onclick="setTodoTab('daily')">Daily</button>
+          <button class="nav-btn" id="todo-tab-weekly" onclick="setTodoTab('weekly')">Weekly</button>
+          <button class="nav-btn" id="todo-tab-monthly" onclick="setTodoTab('monthly')">Monthly</button>
+        </div>
+        <div class="row">
+          <input id="todo-scope-date" type="date" class="input" style="width:auto;" onchange="renderTodos()" />
+          <span class="badge" id="todo-scope-badge"></span>
+        </div>
+      </div>
 
-async function logout(){
-  await supabaseClient.auth.signOut();
-  location.reload();
-}
+      <form class="row" onsubmit="addTodo(event)">
+        <input id="todo-text-input" class="input" style="flex:1 1 220px;" placeholder="Add a new task..." required />
+        <button class="btn btn-sm" type="submit"><i class="fa-solid fa-plus"></i> Add Task</button>
+      </form>
 
-supabaseClient.auth.getSession().then(({data})=>{
-  if(data.session)startApp(data.session);
-});
-supabaseClient.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_OUT")location.reload();
-});
+      <div id="todo-list" class="stack"></div>
+    </div>
+  </div>
 
-function normaliseRow(row){
-  const data=row.data&&typeof row.data==="object"?row.data:{};
-  return {...data,id:row.id,title:row.title||data.title||"Untitled",created_at:row.created_at||data.created_at||""};
-}
+  <div id="toast" class="toast"></div>
 
-function titleOf(item){
-  return item.title||item.name||item.track||item.bookTitle||item.album||"Untitled";
-}
+  <script>
+    const DB_NAME = 'AniaPersonalCalendarDB';
+    const DB_VERSION = 2;
+    const PREFS_KEY = 'ania_cal_prefs_v1';
+    const MDL_HIDDEN_KEY = 'ania_cal_mdl_hidden_v1';
+    const MDL_CACHE_KEY = 'ania_cal_mdl_cache_v1';
+    const MDL_ENDPOINT_KEY = 'ania_cal_mdl_endpoint_v1';
 
-function artistOf(item){
-  return item.artist||item.author||item.creator||item.director||item.subtitle||item.type||"";
-}
+    const BUILTIN_STICKERS = [
+      { id: 's_heart', kind: 'text', value: '♡', label: 'Heart' },
+      { id: 's_bow', kind: 'text', value: '୨୧', label: 'Bow' },
+      { id: 's_star', kind: 'text', value: '✦', label: 'Star' },
+      { id: 's_sparkle', kind: 'text', value: '✧', label: 'Sparkle' },
+      { id: 's_flower', kind: 'text', value: '✿', label: 'Flower' },
+      { id: 's_bunny', kind: 'text', value: '૮₍˶ •. • ⑅₎ა', label: 'Bunny' },
+      { id: 's_ribbon', kind: 'text', value: '❀', label: 'Ribbon' },
+      { id: 's_note', kind: 'text', value: '♪', label: 'Note' }
+    ];
 
-function imageOf(item){
-  const candidates=[
-    item.poster,item.posterUrl,item.poster_url,item.cover,item.coverUrl,
-    item.cover_url,item.image,item.imageUrl,item.image_url,item.artwork,
-    item.thumbnail,item.photo,item.data?.poster,item.data?.image
-  ];
-  for(let v of candidates){
-    if(!v)continue;
-    if(typeof v==="object")v=v.url||v.src||v.original||v.large||"";
-    if(typeof v==="string"&&v.trim())return v.trim();
-  }
-  return "";
-}
+    const DEFAULT_PREFS = {
+      bg: '#FFF8FA', calBg: '#FFFDFC', surface: '#FFFFFF', text: '#4A3330',
+      accent: '#D48DA3', border: '#EAD2DC',
+      fontHeading: "'Instrument Serif', Georgia, serif",
+      fontDate: "'Instrument Serif', Georgia, serif",
+      fontEntry: "'Plus Jakarta Sans', sans-serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      radiusCard: 20, radiusCell: 14, radiusEntry: 12,
+      decoOpacity: 1, bgImage: '', bgSize: 'cover', bgPos: 'center'
+    };
 
-async function loadArchive(){
-  if(!currentUser)return;
-  const box=document.getElementById("entryList");
-  box.innerHTML='<p class="small">Loading your PEAKS archives…</p>';
-  try{
-    for(const [key,table] of Object.entries(TABLES)){
-      const {data,error}=await supabaseClient.from(table)
-        .select("*").eq("user_id",currentUser.id);
-      if(error)throw new Error(table+": "+error.message);
-      archives[key]=(data||[]).map(normaliseRow);
+    const MDLProvider = {
+      name: 'MyDramaList (Private Endpoint / Snapshot Only)',
+      async fetchFromEndpoint(endpoint) {
+        if (!endpoint) throw new Error('No MDL endpoint configured.');
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        const raw = Array.isArray(payload) ? payload : (payload.items || []);
+        return raw.map((it, i) => ({
+          id: String(it.id || it.url || `${it.title || 'mdl'}_${i}`),
+          title: it.title || 'Untitled',
+          country: it.country || '',
+          episode: it.episode ?? '',
+          airdate: it.airdate || '',
+          airtime: it.airtime || '',
+          url: it.url || ''
+        }));
+      },
+      parseSnapshot(text, fileName = '') {
+        const lower = fileName.toLowerCase();
+        if (lower.endsWith('.csv')) {
+          const lines = text.split(/\r?\n/).filter(Boolean);
+          const headers = (lines.shift() || '').split(',').map(h => h.trim().toLowerCase());
+          return lines.map((line, i) => {
+            const cols = line.split(',').map(c => c.trim());
+            const row = Object.fromEntries(headers.map((h, idx) => [h, cols[idx] || '']));
+            return { id: row.id || `csv_${i}`, title: row.title || 'Untitled', country: row.country || '', episode: row.episode || '', airdate: row.airdate || '', airtime: row.airtime || '', url: row.url || '' };
+          });
+        }
+        if (lower.endsWith('.ics')) {
+          const blocks = text.split('BEGIN:VEVENT').slice(1);
+          return blocks.map((b, i) => {
+            const title = (b.match(/SUMMARY:([^\r\n]+)/)?.[1] || 'Untitled').trim();
+            const dt = (b.match(/DTSTART[^:]*:([^\r\n]+)/)?.[1] || '').trim();
+            return { id: `ics_${i}`, title, country: '', episode: '', airdate: dt.slice(0, 8).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3'), airtime: '', url: '' };
+          });
+        }
+        const parsed = JSON.parse(text);
+        const raw = Array.isArray(parsed) ? parsed : (parsed.items || []);
+        return raw.map((it, i) => ({ id: String(it.id || it.url || `mdl_${i}`), title: it.title || 'Untitled', country: it.country || '', episode: it.episode ?? '', airdate: it.airdate || '', airtime: it.airtime || '', url: it.url || '' }));
+      }
+    };
+    let db = null, categories = [], entries = [], todos = [], customStickers = [], placedStickers = [];
+    let mdlSchedule = [], mdlLastSync = null, mdlHiddenIds = new Set();
+    let calCursor = new Date(), calMode = 'month', selectedDate = toIso(new Date());
+    let todoTab = 'daily', todoCursorDate = toIso(new Date());
+    let draftImages = [], draftStickers = [], prefs = loadPrefs();
+
+    function toIso(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
-    drawEntries();
-    setStatus("Your PEAKS archives are connected.");
-  }catch(error){
-    box.innerHTML='<p class="small">Could not load archive: '+escapeHTML(error.message)+'</p>';
-    setStatus(error.message);
-  }
-}
-
-function escapeHTML(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function changeType(type){
-  currentType=type;
-  selected.clear();
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.type===type));
-  document.getElementById("archiveDescription").textContent=LABELS[type]+" · Choose the entries you want to feature.";
-  document.getElementById("templateName").textContent=TEMPLATES[type];
-  document.getElementById("heading").value=type==="music"?"My Top 5":type==="watch"?"On My Screen":type==="comic"?"Between the Panels":"Pages I Loved";
-  drawEntries();render();
-  updateProject();
-}
-
-function drawEntries(){
-  const box=document.getElementById("entryList");
-  const rows=archives[currentType]||[];
-  if(!rows.length){
-    box.innerHTML='<p class="small">No entries found in this archive yet.</p>';
-    return;
-  }
-  box.innerHTML="";
-  rows.forEach((item,index)=>{
-    const id=String(item.id??index);
-    const image=imageOf(item);
-    const div=document.createElement("label");
-    div.className="entry";
-    div.innerHTML=`
-      <input type="checkbox" ${selected.has(id)?"checked":""}>
-      ${image?`<img src="${escapeHTML(image)}" onerror="this.style.visibility='hidden'">`:'<div style="width:43px;height:54px;background:#f0eeeb;border-radius:5px"></div>'}
-      <div style="min-width:0">
-        <div class="entry-title">${escapeHTML(titleOf(item))}</div>
-        <div class="entry-sub">${escapeHTML(artistOf(item))}</div>
-      </div>`;
-    div.querySelector("input").addEventListener("change",e=>{
-      if(e.target.checked)selected.add(id);else selected.delete(id);
-      render();
-    });
-    box.appendChild(div);
-  });
-  updateCount();
-}
-
-function selectAll(value){
-  (archives[currentType]||[]).forEach((item,index)=>{
-    const id=String(item.id??index);
-    if(value)selected.add(id);else selected.delete(id);
-  });
-  drawEntries();render();
-}
-
-function getSelectedItems(){
-  return (archives[currentType]||[]).filter((item,index)=>selected.has(String(item.id??index)));
-}
-
-function updateCount(){
-  document.getElementById("selectedCount").textContent=selected.size+" selected";
-}
-
-function dimensions(){
-  const format=document.getElementById("format").value;
-  if(format==="landscape")return [1600,900];
-  if(format==="square")return [1200,1200];
-  return [900,1600];
-}
-
-function resizeCanvas(){
-  const [w,h]=dimensions();
-  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-}
-
-function loadImage(src){
-  if(!src)return Promise.resolve(null);
-  if(imageCache[src])return Promise.resolve(imageCache[src]);
-  return new Promise(resolve=>{
-    const img=new Image();
-    img.crossOrigin="anonymous";
-    img.onload=()=>{imageCache[src]=img;resolve(img)};
-    img.onerror=()=>resolve(null);
-    img.src=src;
-  });
-}
-
-function roundedRect(x,y,w,h,r,color){
-  ctx.fillStyle=color;
-  ctx.beginPath();
-  ctx.roundRect(x,y,w,h,r);
-  ctx.fill();
-}
-
-function coverDraw(img,x,y,w,h){
-  if(!img)return;
-  const scale=Math.max(w/img.width,h/img.height);
-  const sw=w/scale,sh=h/scale;
-  const sx=(img.width-sw)/2,sy=(img.height-sh)/2;
-  ctx.save();
-  ctx.beginPath();ctx.roundRect(x,y,w,h,8);ctx.clip();
-  ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
-  ctx.restore();
-}
-
-function textLine(text,x,y,size,font,color,align="left"){
-  ctx.fillStyle=color;
-  ctx.font=size+"px "+font;
-  ctx.textAlign=align;
-  ctx.fillText(String(text||""),x,y);
-}
-
-function drawDecor(type,w,h){
-  ctx.save();
-  ctx.globalAlpha=.45;
-  ctx.fillStyle=type==="music"?"#df7c9e":type==="watch"?"#8a9ca7":type==="comic"?"#d49c56":"#8b9c82";
-  for(let i=0;i<12;i++){
-    const x=(i*137+50)%w,y=(i*211+80)%h;
-    ctx.beginPath();ctx.arc(x,y,5+(i%3)*3,0,Math.PI*2);ctx.fill();
-  }
-  ctx.restore();
-}
-
-async function render(){
-  resizeCanvas();
-  const w=canvas.width,h=canvas.height;
-  const bg=document.getElementById("background").value;
-  const items=getSelectedItems();
-  const heading=document.getElementById("heading").value||LABELS[currentType];
-  const subtitle=document.getElementById("subtitle").value||"";
-  ctx.clearRect(0,0,w,h);
-  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-  drawDecor(currentType,w,h);
-
-  const scale=w/900;
-  ctx.save();ctx.scale(scale,scale);
-  const H=h/scale;
-  const ink="#292725";
-  const serif="Instrument Serif";
-  const sans="DM Sans";
-
-  if(currentType==="music"){
-    textLine(heading,450,105,68,serif,ink,"center");
-    textLine("IN "+monthNames[+monthSelect.value].toUpperCase(),450,145,23,sans,ink,"center");
-    textLine(subtitle,450,180,17,sans,"#8d777e","center");
-    // Vinyl record
-    const cx=450,cy=H*.51,r=Math.min(310,H*.27);
-    const grad=ctx.createRadialGradient(cx,cy,30,cx,cy,r);
-    grad.addColorStop(0,"#555");grad.addColorStop(.35,"#090909");grad.addColorStop(1,"#252525");
-    ctx.fillStyle=grad;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
-    for(let i=0;i<12;i++){
-      ctx.strokeStyle="rgba(255,255,255,.09)";ctx.lineWidth=1;
-      ctx.beginPath();ctx.arc(cx,cy,55+i*20,0,Math.PI*2);ctx.stroke();
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
-    ctx.fillStyle="#edb7ca";ctx.beginPath();ctx.arc(cx,cy,93,0,Math.PI*2);ctx.fill();
-    textLine("PEAKS",cx,cy+5,25,serif,ink,"center");
-    const positions=[[cx-210,cy-130],[cx-95,cy-225],[cx+5,cy-250],[cx+120,cy-220],[cx+210,cy-120]];
-    for(let i=0;i<Math.min(items.length,5);i++){
-      const img=await loadImage(imageOf(items[i]));
-      const [x,y]=positions[i];
-      if(img)coverDraw(img,x-42,y-42,84,84);
-      else{roundedRect(x-42,y-42,84,84,4,"#ddd");textLine("♪",x,y+10,35,serif,ink,"center")}
-      textLine("["+(i+1)+"]",x,y-52,13,sans,ink,"center");
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2400);
     }
-    const panelY=H*.72;
-    roundedRect(55,panelY,790,H*.25,2,"#fff");
-    textLine("✳",90,panelY+52,40,serif,ink);
-    items.slice(0,10).forEach((it,i)=>{
-      textLine(String(i+1).padStart(2,"0"),95,panelY+105+i*34,16,sans,ink);
-      textLine(titleOf(it),810,panelY+105+i*34,16,sans,ink,"right");
-    });
-  }
 
-  if(currentType==="watch"){
-    textLine("THE SCREEN DIARY",450,75,20,sans,ink,"center");
-    textLine(heading,450,145,66,serif,ink,"center");
-    textLine(subtitle,450,185,17,sans,"#68747a","center");
-    roundedRect(55,230,790,H*.57,20,"#e8e4df");
-    textLine("NOW SHOWING",85,270,15,sans,ink);
-    const cols=items.length>4?3:2;
-    const gap=20,cw=(700-gap*(cols-1))/cols,ch=300;
-    for(let i=0;i<Math.min(items.length,9);i++){
-      const x=100+(i%cols)*(cw+gap);
-      const y=300+Math.floor(i/cols)*Math.min(ch+35,360);
-      const img=await loadImage(imageOf(items[i]));
-      if(img)coverDraw(img,x,y,cw,Math.min(ch,cw*1.35));
-      else roundedRect(x,y,cw,Math.min(ch,cw*1.35),8,"#d6d1ca");
-      textLine(titleOf(items[i]),x,y+Math.min(ch,cw*1.35)+24,14,sans,ink);
+    /* ---------------- IndexedDB ---------------- */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          for (const store of ['categories', 'entries', 'todos', 'customStickers', 'placedStickers']) {
+            if (!d.objectStoreNames.contains(store)) d.createObjectStore(store, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
     }
-    textLine(monthNames[+monthSelect.value]+" "+document.getElementById("year").value,450,H-80,24,serif,ink,"center");
-  }
-
-  if(currentType==="comic"){
-    textLine("ISSUE NO. "+String(monthSelect.value+1).padStart(2,"0"),450,75,17,sans,ink,"center");
-    textLine(heading,450,145,68,serif,ink,"center");
-    textLine(subtitle,450,185,17,sans,ink,"center");
-    const cols=2,gap=18,cw=340,ch=390;
-    for(let i=0;i<Math.min(items.length,6);i++){
-      const x=100+(i%cols)*(cw+gap);
-      const y=240+Math.floor(i/cols)*(ch+25);
-      roundedRect(x,y,cw,ch,5,"#fff");
-      const img=await loadImage(imageOf(items[i]));
-      if(img)coverDraw(img,x+10,y+10,cw-20,ch-85);
-      else roundedRect(x+10,y+10,cw-20,ch-85,2,"#e7dfd5");
-      textLine("★ "+titleOf(items[i]),x+18,y+ch-40,17,serif,ink);
+    function idbAll(store) {
+      return new Promise((resolve, reject) => {
+        if (!db.objectStoreNames.contains(store)) { resolve([]); return; }
+        const req = db.transaction(store, 'readonly').objectStore(store).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
     }
-    textLine("A MONTH IN PANELS",450,H-55,17,sans,ink,"center");
-  }
-
-  if(currentType==="read"){
-    textLine("THE READING JOURNAL",450,75,17,sans,ink,"center");
-    textLine(heading,450,145,70,serif,ink,"center");
-    textLine(subtitle,450,185,17,sans,"#788273","center");
-    const startY=245;
-    for(let i=0;i<Math.min(items.length,8);i++){
-      const y=startY+i*145;
-      roundedRect(85,y,730,125,5,"#fff");
-      const img=await loadImage(imageOf(items[i]));
-      if(img)coverDraw(img,105,y+10,82,105);
-      else roundedRect(105,y+10,82,105,3,"#e7e2d9");
-      textLine(String(i+1).padStart(2,"0"),220,y+42,16,sans,"#9b8a7b");
-      textLine(titleOf(items[i]),270,y+48,25,serif,ink);
-      textLine(artistOf(items[i]),270,y+78,14,sans,"#8a857e");
+    function idbPut(store, val) {
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(store, 'readwrite').objectStore(store).put(val);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
     }
-    textLine("PAGES & LITTLE MEMORIES",450,H-55,16,sans,ink,"center");
-  }
+    function idbDel(store, key) {
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(store, 'readwrite').objectStore(store).delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
 
-  ctx.restore();
+    /* ---------------- Preferences ---------------- */
+    function loadPrefs() {
+      try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') }; }
+      catch (_) { return { ...DEFAULT_PREFS }; }
+    }
+    function applyPrefs() {
+      const r = document.documentElement.style;
+      r.setProperty('--bg-color', prefs.bg);
+      r.setProperty('--cal-bg', prefs.calBg);
+      r.setProperty('--surface-color', prefs.surface);
+      r.setProperty('--text-color', prefs.text);
+      r.setProperty('--accent-color', prefs.accent);
+      r.setProperty('--border-color', prefs.border);
+      r.setProperty('--font-heading', prefs.fontHeading);
+      r.setProperty('--font-date', prefs.fontDate);
+      r.setProperty('--font-entry', prefs.fontEntry);
+      r.setProperty('--font-body', prefs.fontBody);
+      r.setProperty('--radius-card', `${prefs.radiusCard}px`);
+      r.setProperty('--radius-cell', `${prefs.radiusCell}px`);
+      r.setProperty('--radius-entry', `${prefs.radiusEntry}px`);
+      r.setProperty('--deco-opacity', String(prefs.decoOpacity));
+      r.setProperty('--bg-image-custom', prefs.bgImage ? `url("${prefs.bgImage}")` : 'none');
+      r.setProperty('--bg-size', prefs.bgSize);
+      r.setProperty('--bg-position', prefs.bgPos);
 
-  // Optional user-uploaded images are placed as small decorative tiles.
-  // Uploaded videos are available for the video export timeline.
-  updateCount();
-}
+      const map = {
+        'pref-bg': prefs.bg, 'pref-cal-bg': prefs.calBg, 'pref-surface': prefs.surface,
+        'pref-text': prefs.text, 'pref-accent': prefs.accent, 'pref-border': prefs.border,
+        'pref-font-heading': prefs.fontHeading, 'pref-font-date': prefs.fontDate,
+        'pref-font-entry': prefs.fontEntry, 'pref-font-body': prefs.fontBody,
+        'pref-radius-card': prefs.radiusCard, 'pref-radius-cell': prefs.radiusCell,
+        'pref-radius-entry': prefs.radiusEntry, 'pref-deco': prefs.decoOpacity,
+        'pref-bg-size': prefs.bgSize, 'pref-bg-pos': prefs.bgPos
+      };
+      for (const [id, v] of Object.entries(map)) {
+        const el = document.getElementById(id);
+        if (el) el.value = v;
+      }
+    }
+    function updatePrefs() {
+      prefs = {
+        ...prefs,
+        bg: document.getElementById('pref-bg').value,
+        calBg: document.getElementById('pref-cal-bg').value,
+        surface: document.getElementById('pref-surface').value,
+        text: document.getElementById('pref-text').value,
+        accent: document.getElementById('pref-accent').value,
+        border: document.getElementById('pref-border').value,
+        fontHeading: document.getElementById('pref-font-heading').value,
+        fontDate: document.getElementById('pref-font-date').value,
+        fontEntry: document.getElementById('pref-font-entry').value,
+        fontBody: document.getElementById('pref-font-body').value,
+        radiusCard: Number(document.getElementById('pref-radius-card').value),
+        radiusCell: Number(document.getElementById('pref-radius-cell').value),
+        radiusEntry: Number(document.getElementById('pref-radius-entry').value),
+        decoOpacity: Number(document.getElementById('pref-deco').value),
+        bgSize: document.getElementById('pref-bg-size').value,
+        bgPos: document.getElementById('pref-bg-pos').value
+      };
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      applyPrefs();
+    }
+    function applyPreset(name) {
+      const presets = {
+        blush: DEFAULT_PREFS,
+        matcha: { ...DEFAULT_PREFS, bg: '#F4F7F2', calBg: '#FCFDFB', surface: '#FFFFFF', text: '#2F3D34', accent: '#7FA18B', border: '#D7E3DA' },
+        cocoa: { ...DEFAULT_PREFS, bg: '#F5EFEA', calBg: '#FBF8F5', surface: '#FFFFFF', text: '#3E2B26', accent: '#9B725F', border: '#DFCFC5' },
+        midnight: { ...DEFAULT_PREFS, bg: '#1D1821', calBg: '#251F2A', surface: '#2E2634', text: '#F5ECF2', accent: '#D89BB5', border: '#463A4F' }
+      };
+      prefs = { ...prefs, ...(presets[name] || DEFAULT_PREFS) };
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      applyPrefs();
+      toast('Palette applied');
+    }
+    function uploadBackgroundImage(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { prefs.bgImage = r.result; localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); applyPrefs(); toast('Background saved'); };
+      r.readAsDataURL(f);
+    }
+    function removeBackgroundImage() {
+      prefs.bgImage = ''; localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); applyPrefs(); toast('Background removed');
+    }
 
-function updateProject(){
-  if(!currentProjectId)return;
-  const p=projects.find(x=>x.id===currentProjectId);
-  if(!p)return;
-  p.name=document.getElementById("projectName").value;
-  p.type=currentType;
-  p.month=+monthSelect.value;
-  p.year=+document.getElementById("year").value;
-  p.selected=[...selected];
-  p.heading=document.getElementById("heading").value;
-  p.subtitle=document.getElementById("subtitle").value;
-  p.background=document.getElementById("background").value;
-  p.format=document.getElementById("format").value;
-}
+    /* ---------------- Modals ---------------- */
+    function openCategoriesModal() { renderCategoryManagerList(); document.getElementById('categories-modal').classList.add('open'); }
+    function closeCategoriesModal() { document.getElementById('categories-modal').classList.remove('open'); }
+    function openSettingsModal() { renderStickerDrawerPage(); document.getElementById('settings-modal').classList.add('open'); }
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.remove('open'); }
+    function openMdlModal() { renderMdlCalendar(); document.getElementById('mdl-modal').classList.add('open'); }
+    function closeMdlModal() { document.getElementById('mdl-modal').classList.remove('open'); }
+    function openTodosModal() {
+      todoCursorDate = selectedDate || toIso(new Date());
+      document.getElementById('todo-scope-date').value = todoCursorDate;
+      renderTodos();
+      document.getElementById('todos-modal').classList.add('open');
+    }
+    function closeTodosModal() { document.getElementById('todos-modal').classList.remove('open'); }
 
-function newProject(save=true){
-  if(save)updateProject();
-  currentProjectId=crypto.randomUUID();
-  selected.clear();
-  const p={
-    id:currentProjectId,name:"My "+LABELS[currentType],
-    type:currentType,month:new Date().getMonth(),
-    year:new Date().getFullYear(),selected:[],
-    heading:"My Top 5",subtitle:"little moments of the month",
-    background:"#fff4ad",format:"portrait"
-  };
-  projects.unshift(p);
-  applyProject(p);
-  drawEntries();render();drawProjectList();
-}
+    /* ---------------- To-Do Lists (Daily / Weekly / Monthly) ---------------- */
+    function getWeekStartIso(dateStr) {
+      const d = new Date((dateStr || toIso(new Date())) + 'T00:00:00');
+      const offset = (d.getDay() + 6) % 7;
+      d.setDate(d.getDate() - offset);
+      return toIso(d);
+    }
+    function getTodoScopeKey(tab, dateStr) {
+      const iso = dateStr || toIso(new Date());
+      if (tab === 'weekly') return `week:${getWeekStartIso(iso)}`;
+      if (tab === 'monthly') return `month:${iso.slice(0, 7)}`;
+      return `day:${iso}`;
+    }
+    function getTodoScopeLabel(tab, dateStr) {
+      const iso = dateStr || toIso(new Date());
+      if (tab === 'weekly') return `Week of ${getWeekStartIso(iso)}`;
+      if (tab === 'monthly') return iso.slice(0, 7);
+      return iso;
+    }
+    function setTodoTab(tab) {
+      todoTab = tab;
+      ['daily', 'weekly', 'monthly'].forEach(k => document.getElementById(`todo-tab-${k}`).classList.toggle('active', k === tab));
+      renderTodos();
+    }
+    async function addTodo(e) {
+      e.preventDefault();
+      const input = document.getElementById('todo-text-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const dateStr = document.getElementById('todo-scope-date').value || toIso(new Date());
+      const item = {
+        id: 'todo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        scope: todoTab,
+        scopeKey: getTodoScopeKey(todoTab, dateStr),
+        text,
+        completed: false,
+        createdAt: new Date().toISOString()
+      };
+      todos.push(item);
+      await idbPut('todos', item);
+      input.value = '';
+      renderTodos();
+      toast('Task added');
+    }
+    async function toggleTodo(id) {
+      const it = todos.find(t => t.id === id);
+      if (!it) return;
+      it.completed = !it.completed;
+      await idbPut('todos', it);
+      renderTodos();
+    }
+    async function editTodo(id) {
+      const it = todos.find(t => t.id === id);
+      if (!it) return;
+      const next = prompt('Edit task:', it.text);
+      if (next === null) return;
+      const trimmed = next.trim();
+      if (!trimmed) return;
+      it.text = trimmed;
+      await idbPut('todos', it);
+      renderTodos();
+      toast('Task updated');
+    }
+    async function deleteTodo(id) {
+      await idbDel('todos', id);
+      todos = todos.filter(t => t.id !== id);
+      renderTodos();
+      toast('Task deleted');
+    }
+    function renderTodos() {
+      const dateStr = document.getElementById('todo-scope-date')?.value || todoCursorDate || toIso(new Date());
+      todoCursorDate = dateStr;
+      const key = getTodoScopeKey(todoTab, dateStr);
+      document.getElementById('todo-scope-badge').textContent = getTodoScopeLabel(todoTab, dateStr);
+      const items = todos.filter(t => t.scopeKey === key);
+      const box = document.getElementById('todo-list');
+      box.innerHTML = items.length ? items.map(it => `
+        <div class="todo-item ${it.completed ? 'done' : ''}">
+          <label class="row" style="flex:1;cursor:pointer;min-width:0;">
+            <input type="checkbox" ${it.completed ? 'checked' : ''} onchange="toggleTodo('${esc(it.id)}')" />
+            <span class="todo-text">${esc(it.text)}</span>
+          </label>
+          <div class="row">
+            <button class="btn btn-ghost btn-sm" onclick="editTodo('${esc(it.id)}')" aria-label="Edit task"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteTodo('${esc(it.id)}')" aria-label="Delete task"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('') : `<div class="empty">No ${esc(todoTab)} tasks for ${esc(getTodoScopeLabel(todoTab, dateStr))} yet.</div>`;
+    }
+    async function addCategory(e) {
+      e.preventDefault();
+      const cat = { id: 'cat_' + Date.now(), name: document.getElementById('cat-name-input').value.trim(), icon: document.getElementById('cat-icon-input').value.trim() || '♡', color: document.getElementById('cat-color-input').value, visible: true, order: categories.length };
+      categories.push(cat);
+      await idbPut('categories', cat);
+      document.getElementById('cat-name-input').value = '';
+      renderCategorySelects(); renderCategoryManagerList(); renderCalendarView(); toast('Category added');
+    }
+    function renderCategorySelects() {
+      const filterEl = document.getElementById('cal-category-filter');
+      const entryEl = document.getElementById('entry-category');
+      const visibleCats = categories.filter(c => c.visible !== false);
+      const prevFilter = filterEl ? filterEl.value : 'all';
+      if (filterEl) {
+        filterEl.innerHTML = `<option value="all">All Visible Categories</option>` +
+          visibleCats.map(c => `<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`).join('');
+        if (prevFilter === 'all' || visibleCats.some(c => c.id === prevFilter)) filterEl.value = prevFilter;
+      }
+      if (entryEl) {
+        const list = visibleCats.length ? visibleCats : categories;
+        entryEl.innerHTML = list.length
+          ? list.map(c => `<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`).join('')
+          : `<option value="">No category</option>`;
+      }
+    }
+    function renderCategoryManagerList() {
+      const box = document.getElementById('category-manager-list');
+      box.innerHTML = categories.map((c, i) => `
+        <div class="entry-card" style="border-left-color:${esc(c.color)};flex-direction:row;align-items:center;justify-content:space-between;">
+          <div class="row" style="flex:1;">
+            <input type="checkbox" ${c.visible !== false ? 'checked' : ''} onchange="toggleCategoryVisible('${esc(c.id)}', this.checked)" />
+            <input class="input" style="width:150px;" value="${esc(c.name)}" onchange="renameCategory('${esc(c.id)}', this.value)" />
+            <input class="input" style="width:52px;" value="${esc(c.icon)}" onchange="reiconCategory('${esc(c.id)}', this.value)" />
+            <input type="color" value="${esc(c.color)}" onchange="recolorCategory('${esc(c.id)}', this.value)" />
+          </div>
+          <div class="row">
+            <button class="btn btn-ghost btn-sm" onclick="moveCategory(${i},-1)"><i class="fa-solid fa-arrow-up"></i></button>
+            <button class="btn btn-ghost btn-sm" onclick="moveCategory(${i},1)"><i class="fa-solid fa-arrow-down"></i></button>
+            <button class="btn btn-ghost btn-sm" onclick="promptDeleteCategory('${esc(c.id)}')"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('') || `<div class="empty">No categories yet.</div>`;
+    }
+    async function toggleCategoryVisible(id, v) { const c = categories.find(x => x.id === id); if (!c) return; c.visible = v; await idbPut('categories', c); renderCategorySelects(); renderCalendarView(); }
+    async function renameCategory(id, v) { const c = categories.find(x => x.id === id); if (!c || !v.trim()) return; c.name = v.trim(); await idbPut('categories', c); renderCategorySelects(); renderCalendarView(); }
+    async function reiconCategory(id, v) { const c = categories.find(x => x.id === id); if (!c) return; c.icon = v.trim() || '♡'; await idbPut('categories', c); renderCategorySelects(); }
+    async function recolorCategory(id, v) { const c = categories.find(x => x.id === id); if (!c) return; c.color = v; await idbPut('categories', c); renderCalendarView(); }
+    async function moveCategory(i, delta) {
+      const j = i + delta; if (j < 0 || j >= categories.length) return;
+      const [item] = categories.splice(i, 1); categories.splice(j, 0, item);
+      for (let idx = 0; idx < categories.length; idx++) { categories[idx].order = idx; await idbPut('categories', categories[idx]); }
+      renderCategorySelects(); renderCategoryManagerList(); renderCalendarView();
+    }
+    function promptDeleteCategory(id) {
+      const cat = categories.find(c => c.id === id);
+      const affected = entries.filter(e => e.categoryId === id);
+      const promptBox = document.getElementById('category-delete-prompt');
+      if (!affected.length) { finalizeDeleteCategory(id, 'keep'); return; }
+      const others = categories.filter(c => c.id !== id);
+      promptBox.style.display = 'flex';
+      promptBox.innerHTML = `
+        <strong>Delete "${esc(cat?.name || '')}"?</strong>
+        <span class="status-note">${affected.length} entry/entries use this category.</span>
+        <div class="row">
+          ${others.length ? `<button class="btn btn-sm" onclick="finalizeDeleteCategory('${esc(id)}','reassign','${esc(others[0].id)}')">Move to ${esc(others[0].name)}</button>` : ''}
+          <button class="btn btn-ghost btn-sm" onclick="finalizeDeleteCategory('${esc(id)}','unassign')">Keep uncategorised</button>
+          <button class="btn btn-ghost btn-sm" onclick="finalizeDeleteCategory('${esc(id)}','delete')">Delete entries too</button>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('category-delete-prompt').style.display='none'">Cancel</button>
+        </div>
+      `;
+    }
+    async function finalizeDeleteCategory(id, mode, targetId = '') {
+      const affected = entries.filter(e => e.categoryId === id);
+      if (mode === 'delete') { for (const e of affected) await idbDel('entries', e.id); entries = entries.filter(e => e.categoryId !== id); }
+      else if (mode === 'reassign') { for (const e of affected) { e.categoryId = targetId; await idbPut('entries', e); } }
+      else { for (const e of affected) { e.categoryId = ''; await idbPut('entries', e); } }
+      categories = categories.filter(c => c.id !== id); await idbDel('categories', id);
+      document.getElementById('category-delete-prompt').style.display = 'none';
+      renderCategorySelects(); renderCategoryManagerList(); renderCalendarView(); toast('Category removed');
+    }
 
-function applyProject(p){
-  currentProjectId=p.id;
-  currentType=p.type||"music";
-  selected=new Set(p.selected||[]);
-  document.getElementById("projectName").value=p.name||"My Recap";
-  monthSelect.value=p.month??new Date().getMonth();
-  document.getElementById("year").value=p.year||new Date().getFullYear();
-  document.getElementById("heading").value=p.heading||"My Recap";
-  document.getElementById("subtitle").value=p.subtitle||"";
-  document.getElementById("background").value=p.background||"#fff4ad";
-  document.getElementById("format").value=p.format||"portrait";
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.type===currentType));
-  document.getElementById("templateName").textContent=TEMPLATES[currentType];
-  drawEntries();render();
-}
+    /* ---------------- Calendar & Daily Drawer ---------------- */
+    function setCalMode(m) { calMode = m; ['month', 'week', 'day'].forEach(k => document.getElementById(`cal-mode-${k}`).classList.toggle('active', k === m)); renderCalendarView(); }
+    function shiftCal(delta) {
+      if (calMode === 'month') calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + delta, 1);
+      else if (calMode === 'week') calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth(), calCursor.getDate() + delta * 7);
+      else calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth(), calCursor.getDate() + delta);
+      selectedDate = toIso(calCursor); renderCalendarView();
+    }
+    function goToday() { calCursor = new Date(); selectedDate = toIso(calCursor); renderCalendarView(); }
 
-function saveProject(){
-  updateProject();
-  try{
-    localStorage.setItem("peaks_recap_projects",JSON.stringify(projects));
-    setStatus("Project saved in this browser. You can reopen it from Your projects.");
-    drawProjectList();
-  }catch(e){
-    setStatus("Could not save. Your browser storage may be full.");
-  }
-}
+    function filteredEntries() {
+      const q = (document.getElementById('cal-search')?.value || '').toLowerCase().trim();
+      const catFilter = document.getElementById('cal-category-filter')?.value || 'all';
+      const visibleIds = new Set(categories.filter(c => c.visible !== false).map(c => c.id));
+      return entries.filter(e => {
+        if (categories.length && e.categoryId && !visibleIds.has(e.categoryId)) return false;
+        if (catFilter !== 'all' && e.categoryId !== catFilter) return false;
+        if (q && !`${e.title} ${e.description} ${e.notes}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
 
-function loadProjects(){
-  try{projects=JSON.parse(localStorage.getItem("peaks_recap_projects")||"[]")}catch(e){projects=[]}
-  drawProjectList();
-}
+    function renderCalendarView() {
+      const byDate = {};
+      for (const e of filteredEntries()) (byDate[e.date] = byDate[e.date] || []).push(e);
+      const todayIso = toIso(new Date());
+      document.getElementById('cal-dow').innerHTML = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="cal-dow">${d}</div>`).join('');
 
-function drawProjectList(){
-  const box=document.getElementById("projectList");
-  box.innerHTML="";
-  projects.forEach(p=>{
-    const b=document.createElement("button");
-    b.className="project-chip";
-    b.textContent=p.name||"Untitled project";
-    b.onclick=()=>applyProject(p);
-    box.appendChild(b);
-  });
-}
+      const cells = [];
+      if (calMode === 'month') {
+        const y = calCursor.getFullYear(), m = calCursor.getMonth();
+        document.getElementById('cal-heading').textContent = calCursor.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+        const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+        const days = new Date(y, m + 1, 0).getDate();
+        for (let i = 0; i < offset; i++) cells.push(`<div class="cal-cell muted"></div>`);
+        for (let d = 1; d <= days; d++) {
+          const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const items = byDate[iso] || [];
+          cells.push(`
+            <div class="cal-cell ${iso === todayIso ? 'today' : ''} ${iso === selectedDate ? 'selected' : ''}" onclick="openDayDrawer('${iso}')">
+              <div class="cal-date-num"><span>${d}</span>${items.length ? `<span class="badge">${items.length}</span>` : ''}</div>
+              ${items.slice(0, 3).map(it => `<div class="entry-mini ${it.completed ? 'done' : ''}" style="border-left-color:${esc(it.color || prefs.accent)}">${esc(it.title || 'Photo Entry')}</div>`).join('')}
+              ${items.length > 3 ? `<span class="status-note" style="font-size:0.65rem;">+${items.length - 3} more</span>` : ''}
+            </div>
+          `);
+        }
+      } else if (calMode === 'week') {
+        const offset = (calCursor.getDay() + 6) % 7;
+        const mon = new Date(calCursor); mon.setDate(calCursor.getDate() - offset);
+        document.getElementById('cal-heading').textContent = `Week of ${toIso(mon)}`;
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(mon); d.setDate(mon.getDate() + i);
+          const iso = toIso(d); const items = byDate[iso] || [];
+          cells.push(`<div class="cal-cell ${iso === todayIso ? 'today' : ''} ${iso === selectedDate ? 'selected' : ''}" onclick="openDayDrawer('${iso}')"><div class="cal-date-num"><span>${d.getDate()}</span><span class="badge">${items.length}</span></div>${items.map(it => `<div class="entry-mini ${it.completed ? 'done' : ''}" style="border-left-color:${esc(it.color || prefs.accent)}">${esc(it.title || 'Photo Entry')}</div>`).join('')}</div>`);
+        }
+      } else {
+        document.getElementById('cal-heading').textContent = selectedDate;
+        const items = byDate[selectedDate] || [];
+        cells.push(`<div class="cal-cell selected" style="grid-column:1/-1;min-height:240px;">${items.length ? items.map(renderEntryCard).join('') : '<div class="empty">No entries on this day.</div>'}</div>`);
+      }
+      document.getElementById('cal-grid').innerHTML = cells.join('');
+      renderDayPanel();
+      renderPlacedStickers();
+    }
 
-document.getElementById("mediaUpload").addEventListener("change",e=>{
-  uploadedMedia=Array.from(e.target.files||[]);
-  setStatus(uploadedMedia.length+" media file(s) ready for this session.");
-});
+    function openDayDrawer(iso) { selectedDate = iso; renderCalendarView(); document.getElementById('day-drawer').classList.add('open'); }
+    function closeDayDrawer() { document.getElementById('day-drawer').classList.remove('open'); }
 
-function exportPhoto(){
-  render().then(()=>{
-    const link=document.createElement("a");
-    link.download=(document.getElementById("projectName").value||"recap")+".png";
-    link.href=canvas.toDataURL("image/png");
-    link.click();
-    setStatus("PNG downloaded.");
-  });
-}
+    function renderDayPanel() {
+      const items = filteredEntries().filter(e => e.date === selectedDate);
+      document.getElementById('day-panel-title').textContent = selectedDate;
+      document.getElementById('day-panel-count').textContent = `${items.length} ${items.length === 1 ? 'entry' : 'entries'}`;
+      document.getElementById('day-panel-entries').innerHTML = items.length ? items.map(renderEntryCard).join('') : `<div class="empty">No entries for ${esc(selectedDate)}.</div>`;
+    }
 
-async function exportVideo(){
-  await render();
-  if(!window.MediaRecorder||!canvas.captureStream){
-    setStatus("Video export is not supported in this browser. Try Chrome or Edge.");
-    return;
-  }
-  const stream=canvas.captureStream(30);
-  const mp4="video/mp4";
-  const webm="video/webm;codecs=vp9";
-  const mime=MediaRecorder.isTypeSupported(mp4)?mp4:
-    MediaRecorder.isTypeSupported(webm)?webm:"video/webm";
-  const recorder=new MediaRecorder(stream,{mimeType:mime});
-  const chunks=[];
-  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  recorder.onstop=()=>{
-    const blob=new Blob(chunks,{type:mime});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-    a.href=url;
-    const ext=mime.includes("mp4")?"mp4":"webm";
-    a.download=(document.getElementById("projectName").value||"recap")+"."+ext;
-    a.click();
-    setStatus("Video downloaded as "+ext.toUpperCase()+".");
-    setTimeout(()=>URL.revokeObjectURL(url),10000);
-  };
-  recorder.start();
-  setStatus("Creating your animated recap…");
-  const start=performance.now();
-  const duration=6000;
-  function frame(now){
-    const progress=Math.min((now-start)/duration,1);
-    const w=canvas.width,h=canvas.height;
-    const items=getSelectedItems();
-    const bg=document.getElementById("background").value;
-    // Gentle animated movement between full-frame title and recap artwork.
-    ctx.save();
-    ctx.globalAlpha=.10+.08*Math.sin(progress*Math.PI*8);
-    ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);
-    ctx.restore();
-    if(progress<1)requestAnimationFrame(frame);
-    else recorder.stop();
-  }
-  requestAnimationFrame(frame);
-}
+    function renderEntryCard(it) {
+      const cat = categories.find(c => c.id === it.categoryId);
+      const timeTxt = [it.startTime, it.endTime].filter(Boolean).join(' – ');
+      return `
+        <div class="entry-card ${it.completed ? 'done' : ''}" style="border-left-color:${esc(it.color || cat?.color || prefs.accent)}">
+          <div class="row" style="justify-content:space-between;">
+            <p class="entry-title">${(it.stickers || []).map(s => s.kind === 'image' ? `<img src="${esc(s.value)}" style="width:18px;height:18px;vertical-align:middle;" />` : esc(s.value)).join(' ')} ${esc(it.title || 'Image Entry')}</p>
+            ${cat ? `<span class="badge">${esc(cat.icon)} ${esc(cat.name)}</span>` : ''}
+          </div>
+          ${timeTxt ? `<span class="status-note">${esc(timeTxt)}</span>` : ''}
+          ${it.description ? `<p style="margin:0;font-size:0.82rem;">${esc(it.description)}</p>` : ''}
+          ${it.notes ? `<p style="margin:0;font-size:0.78rem;color:var(--text-muted);">${esc(it.notes)}</p>` : ''}
+          ${it.reminder ? `<span class="badge"><i class="fa-regular fa-bell"></i> ${esc(it.reminder)}</span>` : ''}
+          ${(it.images || []).length ? `<div class="entry-thumbs">${it.images.map(src => `<img src="${esc(src)}" alt="" />`).join('')}</div>` : ''}
+          <div class="row">
+            <button class="btn btn-ghost btn-sm" onclick="toggleEntryComplete('${esc(it.id)}')">${it.completed ? 'Undo' : 'Complete'}</button>
+            <button class="btn btn-ghost btn-sm" onclick="openEntryModal('${esc(it.date)}', '${esc(it.id)}')">Edit</button>
+            <button class="btn btn-ghost btn-sm" onclick="duplicateEntry('${esc(it.id)}')">Duplicate</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteEntry('${esc(it.id)}')">Delete</button>
+          </div>
+        </div>
+      `;
+    }
 
-function changeFormat(){
-  render();
-}
+    function openEntryModal(dateIso, id = null) {
+      document.getElementById('entry-form').reset();
+      document.getElementById('entry-id').value = '';
+      document.getElementById('entry-date').value = dateIso || selectedDate;
+      document.getElementById('entry-color').value = prefs.accent;
+      draftImages = []; draftStickers = [];
+      if (id) {
+        const it = entries.find(e => e.id === id);
+        if (it) {
+          document.getElementById('entry-modal-title').textContent = 'Edit Entry';
+          document.getElementById('entry-id').value = it.id;
+          document.getElementById('entry-title').value = it.title || '';
+          document.getElementById('entry-date').value = it.date;
+          document.getElementById('entry-category').value = it.categoryId || (categories[0]?.id || '');
+          document.getElementById('entry-start').value = it.startTime || '';
+          document.getElementById('entry-end').value = it.endTime || '';
+          document.getElementById('entry-color').value = it.color || prefs.accent;
+          document.getElementById('entry-reminder').value = it.reminder || '';
+          document.getElementById('entry-desc').value = it.description || '';
+          document.getElementById('entry-notes').value = it.notes || '';
+          document.getElementById('entry-completed').checked = Boolean(it.completed);
+          draftImages = [...(it.images || [])]; draftStickers = [...(it.stickers || [])];
+        }
+      } else { document.getElementById('entry-modal-title').textContent = 'New Entry'; }
+      renderDraftPreviews();
+      document.getElementById('entry-modal').classList.add('open');
+    }
+    function closeEntryModal() { document.getElementById('entry-modal').classList.remove('open'); }
+    function handleEntryImages(e) {
+      for (const f of [...(e.target.files || [])]) {
+        const r = new FileReader();
+        r.onload = () => { draftImages.push(r.result); renderDraftPreviews(); };
+        r.readAsDataURL(f);
+      }
+    }
+    function toggleInlineStickerPicker() {
+      const box = document.getElementById('inline-sticker-drawer');
+      if (box.style.display === 'block') { box.style.display = 'none'; return; }
+      const all = [...BUILTIN_STICKERS, ...customStickers];
+      box.innerHTML = `<div class="sticker-grid">${all.map((s, i) => `<button type="button" class="sticker-btn" onclick="addDraftSticker(${i})">${s.kind === 'image' ? `<img src="${esc(s.value)}" />` : esc(s.value)}</button>`).join('')}</div>`;
+      box.style.display = 'block';
+    }
+    function addDraftSticker(idx) { const all = [...BUILTIN_STICKERS, ...customStickers]; if (all[idx]) { draftStickers.push(all[idx]); renderDraftPreviews(); } }
+    function renderDraftPreviews() {
+      document.getElementById('entry-images-preview').innerHTML = draftImages.map((src, i) => `<img src="${esc(src)}" onclick="draftImages.splice(${i},1);renderDraftPreviews();" style="cursor:pointer;" />`).join('');
+      document.getElementById('entry-stickers-preview').innerHTML = draftStickers.map((s, i) => `<span class="badge" style="cursor:pointer;" onclick="draftStickers.splice(${i},1);renderDraftPreviews();">${s.kind === 'image' ? 'Sticker' : esc(s.value)} ×</span>`).join('');
+    }
+    async function saveEntry(e) {
+      e.preventDefault();
+      const id = document.getElementById('entry-id').value || 'ent_' + Date.now();
+      const record = {
+        id, title: document.getElementById('entry-title').value.trim(), date: document.getElementById('entry-date').value,
+        categoryId: document.getElementById('entry-category').value, startTime: document.getElementById('entry-start').value,
+        endTime: document.getElementById('entry-end').value, color: document.getElementById('entry-color').value,
+        reminder: document.getElementById('entry-reminder').value.trim(), description: document.getElementById('entry-desc').value.trim(),
+        notes: document.getElementById('entry-notes').value.trim(), completed: document.getElementById('entry-completed').checked,
+        images: draftImages, stickers: draftStickers
+      };
+      await idbPut('entries', record);
+      const idx = entries.findIndex(x => x.id === id);
+      if (idx >= 0) entries[idx] = record; else entries.push(record);
+      selectedDate = record.date; closeEntryModal(); renderCalendarView(); toast('Entry saved');
+    }
+    async function toggleEntryComplete(id) { const it = entries.find(e => e.id === id); if (!it) return; it.completed = !it.completed; await idbPut('entries', it); renderCalendarView(); }
+    async function duplicateEntry(id) { const it = entries.find(e => e.id === id); if (!it) return; const copy = { ...it, id: 'ent_' + Date.now(), title: (it.title || 'Entry') + ' (copy)' }; await idbPut('entries', copy); entries.push(copy); renderCalendarView(); toast('Duplicated'); }
+    async function deleteEntry(id) { await idbDel('entries', id); entries = entries.filter(e => e.id !== id); renderCalendarView(); toast('Deleted'); }
 
-monthSelect.addEventListener("change",render);
-document.getElementById("year").addEventListener("input",render);
-document.getElementById("format").addEventListener("change",render);
+    /* ---------------- Stickers & Canvas Decorations ---------------- */
+    async function uploadCustomSticker(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => { const s = { id: 'cst_' + Date.now(), kind: 'image', value: r.result, label: f.name }; customStickers.push(s); await idbPut('customStickers', s); renderStickerDrawerPage(); toast('Sticker uploaded'); };
+      r.readAsDataURL(f);
+    }
+    function renderStickerDrawerPage() {
+      const all = [...BUILTIN_STICKERS, ...customStickers];
+      document.getElementById('sticker-drawer-grid').innerHTML = all.map(s => `<button class="sticker-btn" onclick="placeStickerOnActiveMonth('${esc(s.id)}')">${s.kind === 'image' ? `<img src="${esc(s.value)}" />` : esc(s.value)}<span style="font-size:0.65rem;color:var(--text-muted);">${esc(s.label)}</span></button>`).join('');
+    }
+    async function placeStickerOnActiveMonth(stickerId) {
+      const all = [...BUILTIN_STICKERS, ...customStickers];
+      const sticker = all.find(s => s.id === stickerId); if (!sticker) return;
+      const monthKey = `${calCursor.getFullYear()}-${String(calCursor.getMonth() + 1).padStart(2, '0')}`;
+      const item = { id: 'ps_' + Date.now(), monthKey, sticker, x: 24, y: 24, size: 42 };
+      placedStickers.push(item); await idbPut('placedStickers', item); renderPlacedStickers(); toast('Sticker placed');
+    }
+    function renderPlacedStickers() {
+      const layer = document.getElementById('cal-stickers-layer');
+      const monthKey = `${calCursor.getFullYear()}-${String(calCursor.getMonth() + 1).padStart(2, '0')}`;
+      layer.innerHTML = placedStickers.filter(p => p.monthKey === monthKey).map(p => `
+        <div class="placed-sticker" style="left:${p.x}px;top:${p.y}px;width:${p.size}px;height:${p.size}px;font-size:${Math.round(p.size * 0.72)}px;" onpointerdown="startStickerDrag(event,'${esc(p.id)}')">
+          ${p.sticker.kind === 'image' ? `<img src="${esc(p.sticker.value)}" />` : esc(p.sticker.value)}
+          <button onclick="event.stopPropagation();removePlacedSticker('${esc(p.id)}')" style="position:absolute;top:-8px;right:-8px;border:none;border-radius:999px;width:18px;height:18px;font-size:10px;cursor:pointer;background:var(--text-color);color:var(--bg-color);">×</button>
+        </div>
+      `).join('');
+    }
+    function startStickerDrag(e, id) {
+      const wrap = document.getElementById('cal-canvas-wrap').getBoundingClientRect();
+      const p = placedStickers.find(x => x.id === id); if (!p) return;
+      const onMove = (ev) => { p.x = Math.max(0, Math.min(wrap.width - p.size, ev.clientX - wrap.left - p.size / 2)); p.y = Math.max(0, Math.min(wrap.height - p.size, ev.clientY - wrap.top - p.size / 2)); renderPlacedStickers(); };
+      const onUp = async () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); await idbPut('placedStickers', p); };
+      window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+    }
+    async function removePlacedSticker(id) { placedStickers = placedStickers.filter(p => p.id !== id); await idbDel('placedStickers', id); renderPlacedStickers(); }
 
-</script>
+    /* ---------------- MDL Calendar (MDL-Only) ---------------- */
+    function saveMdlEndpoint() { localStorage.setItem(MDL_ENDPOINT_KEY, document.getElementById('mdl-endpoint-input').value.trim()); }
+    async function syncMdlCalendar(manual = false) {
+      const endpoint = localStorage.getItem(MDL_ENDPOINT_KEY) || '';
+      const errBox = document.getElementById('mdl-error-banner');
+      if (!endpoint) {
+        errBox.style.display = 'block';
+        errBox.textContent = 'Direct MDL access is unavailable in browsers. Import an MDL JSON/ICS/CSV snapshot or configure a private endpoint.';
+        updateMdlBadges(); return;
+      }
+      try {
+        mdlSchedule = await MDLProvider.fetchFromEndpoint(endpoint);
+        mdlLastSync = new Date().toISOString();
+        localStorage.setItem(MDL_CACHE_KEY, JSON.stringify({ lastSync: mdlLastSync, items: mdlSchedule }));
+        errBox.style.display = 'none';
+        updateMdlBadges(); renderMdlCalendar();
+        if (manual) toast('MDL Calendar synced');
+      } catch (err) {
+        errBox.style.display = 'block';
+        errBox.textContent = `MDL sync failed (${err.message}). Showing cached snapshot if available.`;
+        updateMdlBadges();
+      }
+    }
+    function importMdlFeedFile(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          mdlSchedule = MDLProvider.parseSnapshot(r.result, f.name);
+          mdlLastSync = new Date().toISOString();
+          localStorage.setItem(MDL_CACHE_KEY, JSON.stringify({ lastSync: mdlLastSync, items: mdlSchedule }));
+          document.getElementById('mdl-error-banner').style.display = 'none';
+          updateMdlBadges(); renderMdlCalendar(); toast('MDL snapshot imported');
+        } catch (_) { toast('Invalid MDL snapshot'); }
+      };
+      r.readAsText(f);
+    }
+    function hideMdlEntry(id) { mdlHiddenIds.add(id); localStorage.setItem(MDL_HIDDEN_KEY, JSON.stringify([...mdlHiddenIds])); renderMdlCalendar(); }
+    function restoreAllHiddenMdl() { mdlHiddenIds.clear(); localStorage.setItem(MDL_HIDDEN_KEY, '[]'); renderMdlCalendar(); }
+    function updateMdlBadges() {
+      document.getElementById('mdl-sync-status').textContent = mdlLastSync ? `Last successful sync: ${new Date(mdlLastSync).toLocaleString()}` : 'Last successful sync: never';
+      document.getElementById('mdl-hidden-count').textContent = `${mdlHiddenIds.size} hidden`;
+    }
+    function renderMdlCalendar() {
+      updateMdlBadges();
+      const visible = mdlSchedule.filter(it => !mdlHiddenIds.has(String(it.id || it.url || it.title)));
+      document.getElementById('mdl-list').innerHTML = visible.length ? visible.map(it => `
+        <div class="entry-card">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${esc(it.title)}</strong>
+            <div class="row">
+              ${it.url ? `<a class="btn btn-ghost btn-sm" href="${esc(it.url)}" target="_blank" rel="noopener">MDL</a>` : ''}
+              <button class="btn btn-ghost btn-sm" onclick="hideMdlEntry('${esc(it.id || it.title)}')">Hide Locally</button>
+            </div>
+          </div>
+          <div class="row">
+            ${it.country ? `<span class="badge">${esc(it.country)}</span>` : ''}
+            ${it.episode ? `<span class="badge">Ep ${esc(it.episode)}</span>` : ''}
+            ${it.airdate ? `<span class="badge">${esc(it.airdate)} ${esc(it.airtime || '')}</span>` : ''}
+          </div>
+        </div>
+      `).join('') : `<div class="empty">No MDL entries loaded yet.</div>`;
+    }
+
+    /* ---------------- Backup & Init ---------------- */
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify({ prefs, categories, entries, todos, customStickers, placedStickers, mdlHiddenIds: [...mdlHiddenIds] }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ania-calendar-backup-${toIso(new Date())}.json`; a.click();
+    }
+    async function importBackup(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const d = JSON.parse(await f.text());
+        if (d.prefs) { prefs = { ...DEFAULT_PREFS, ...d.prefs }; localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); applyPrefs(); }
+        for (const c of (d.categories || [])) await idbPut('categories', c);
+        for (const it of (d.entries || [])) await idbPut('entries', it);
+        for (const t of (d.todos || [])) await idbPut('todos', t);
+        for (const s of (d.customStickers || [])) await idbPut('customStickers', s);
+        for (const p of (d.placedStickers || [])) await idbPut('placedStickers', p);
+        await loadAll(); toast('Backup imported');
+      } catch (_) { toast('Invalid backup JSON'); }
+    }
+    async function loadAll() {
+      categories = (await idbAll('categories')).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      entries = await idbAll('entries'); todos = await idbAll('todos'); customStickers = await idbAll('customStickers'); placedStickers = await idbAll('placedStickers');
+      renderCategorySelects(); renderCalendarView(); renderCategoryManagerList(); renderStickerDrawerPage(); renderMdlCalendar(); renderTodos();
+    }
+    (async function init() {
+      db = await openDB(); applyPrefs();
+      document.getElementById('mdl-endpoint-input').value = localStorage.getItem(MDL_ENDPOINT_KEY) || '';
+      try { mdlHiddenIds = new Set(JSON.parse(localStorage.getItem(MDL_HIDDEN_KEY) || '[]')); } catch (_) {}
+      try { const cached = JSON.parse(localStorage.getItem(MDL_CACHE_KEY) || 'null'); if (cached) { mdlSchedule = cached.items || []; mdlLastSync = cached.lastSync || null; } } catch (_) {}
+      await loadAll();
+    })();
+  </script>
 </body>
 </html>
