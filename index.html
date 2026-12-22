@@ -331,6 +331,37 @@
       border: 1px solid var(--border-color);
     }
 
+    /* Series Search Result Cards */
+    .series-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .series-item {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 6px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.14s ease;
+    }
+    .series-item:hover { border-color: var(--accent-color); }
+    .series-item img {
+      width: 44px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 6px;
+      flex: 0 0 auto;
+      background: var(--bg-color);
+    }
+
     /* Stickers Canvas Layer */
     #cal-stickers-layer {
       position: absolute;
@@ -557,20 +588,47 @@
         <h3 class="heading-font" id="entry-modal-title" style="font-size:1.9rem;">Calendar Entry</h3>
         <button class="btn btn-ghost btn-sm" onclick="closeEntryModal()">Close</button>
       </div>
+
+      <!-- AUTO-FILL SERIES SEARCH -->
+      <div class="card stack" style="background:var(--bg-color);box-shadow:none;padding:12px;">
+        <div class="row" style="justify-content:space-between;">
+          <strong style="font-size:0.84rem;"><i class="fa-solid fa-wand-magic-sparkles"></i> Search Series Online (Auto-fill)</strong>
+          <span class="status-note" style="font-size:0.72rem;">Powered by TVmaze</span>
+        </div>
+        <div class="row">
+          <input id="series-search-input" class="input" style="flex:1 1 180px;" placeholder="e.g. Lovely Runner, Goblin, Stranger Things..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchSeriesOnline();}" />
+          <button type="button" class="btn btn-sm" onclick="searchSeriesOnline()"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+        </div>
+        <div id="series-search-status" class="status-note" style="display:none;"></div>
+        <div id="series-search-results" class="series-results" style="display:none;"></div>
+      </div>
+
       <form id="entry-form" class="stack" onsubmit="saveEntry(event)">
         <input type="hidden" id="entry-id" />
         <label>Title <input id="entry-title" class="input" placeholder="Optional if attaching images" /></label>
         <div class="grid-2">
-          <label>Date <input id="entry-date" type="date" class="input" required /></label>
-          <label>Category <select id="entry-category" class="select"></select></label>
+          <label>Start Date <input id="entry-date" type="date" class="input" required /></label>
+          <label>End Date <span class="status-note">(optional)</span> <input id="entry-end-date" type="date" class="input" /></label>
         </div>
         <div class="grid-2">
-          <label>Start Time <input id="entry-start" type="time" class="input" /></label>
-          <label>End Time <input id="entry-end" type="time" class="input" /></label>
+          <label>Repeat / Frequency
+            <select id="entry-repeat" class="select">
+              <option value="none">Does not repeat (Every day in range)</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly (Same day of week)</option>
+              <option value="monthly">Monthly (Same date each month)</option>
+              <option value="yearly">Yearly (Same date each year)</option>
+            </select>
+          </label>
+          <label>Category <select id="entry-category" class="select"></select></label>
         </div>
         <div class="grid-2">
           <label>Custom Colour <input id="entry-color" type="color" class="input" style="height:38px;padding:3px;" value="#D48DA3" /></label>
           <label>Reminder <input id="entry-reminder" class="input" placeholder="e.g. 15m before" /></label>
+        </div>
+        <div class="grid-2">
+          <label>Start Time <input id="entry-start" type="time" class="input" /></label>
+          <label>End Time <input id="entry-end" type="time" class="input" /></label>
         </div>
         <label>Description <textarea id="entry-desc" rows="2" class="textarea" placeholder="Details..."></textarea></label>
         <label>Additional Notes <textarea id="entry-notes" rows="2" class="textarea" placeholder="Extra notes..."></textarea></label>
@@ -811,14 +869,14 @@
       { id: 's_star', kind: 'text', value: '★', label: 'Star' },
       { id: 's_sparkle', kind: 'text', value: '✧', label: 'Sparkle' },
       { id: 's_flower', kind: 'text', value: '✿', label: 'Flower' },
-      { id: 's_bow 2', kind: 'text', value: '⑅', label: 'bow 2' },
+      { id: 's_bow_2', kind: 'text', value: '⑅', label: 'bow 2' },
       { id: 's_ribbon', kind: 'text', value: '❀', label: 'Ribbon' },
-      { id: 's_bun-ears', kind: 'text', value: '݁Ი𐑼⋆', label: 'bun-ears' },
-      { id: 's_bow 3', kind: 'text', value: '𝜗𝜚', label: 'Bow 3' },
+      { id: 's_bun_ears', kind: 'text', value: '݁Ი𐑼⋆', label: 'bun-ears' },
+      { id: 's_bow_3', kind: 'text', value: '𝜗𝜚', label: 'Bow 3' },
       { id: 's_spiral', kind: 'text', value: '಄', label: 'Spiral' },
       { id: 's_meow', kind: 'text', value: '𑄝੭', label: 'meow' },
-      { id: 's_wing-l', kind: 'text', value: 'ʚ', label: 'Wing-L' },
-      { id: 's_wing-r', kind: 'text', value: 'ɞ', label: 'Wing-R' },
+      { id: 's_wing_l', kind: 'text', value: 'ʚ', label: 'Wing-L' },
+      { id: 's_wing_r', kind: 'text', value: 'ɞ', label: 'Wing-R' },
       { id: 's_exclamation', kind: 'text', value: '.ᐟ', label: 'exclamation' },
       { id: 's_sparks', kind: 'text', value: '݁₊⊹', label: 'sparks' }
     ];
@@ -880,7 +938,7 @@
     let mdlSchedule = [], mdlLastSync = null, mdlHiddenIds = new Set();
     let calCursor = new Date(), calMode = 'month', selectedDate = toIso(new Date());
     let todoTab = 'daily', todoCursorDate = toIso(new Date());
-    let draftImages = [], draftStickers = [], prefs = loadPrefs();
+    let draftImages = [], draftStickers = [], seriesSearchCache = [], prefs = loadPrefs();
 
     function toIso(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -888,12 +946,84 @@
     function esc(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
+    function stripHtml(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html || '';
+      return (div.textContent || div.innerText || '').trim();
+    }
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toast._t);
       toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    /* ---------------- Online Series Search (TVmaze) ---------------- */
+    async function searchSeriesOnline() {
+      const q = document.getElementById('series-search-input').value.trim();
+      const status = document.getElementById('series-search-status');
+      const box = document.getElementById('series-search-results');
+      if (!q) return;
+      status.style.display = 'block';
+      status.textContent = 'Searching online...';
+      box.style.display = 'none';
+      box.innerHTML = '';
+      try {
+        const res = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        seriesSearchCache = data.map(d => d.show).filter(Boolean);
+        if (!seriesSearchCache.length) {
+          status.textContent = 'No series found. Try another title.';
+          return;
+        }
+        status.textContent = `Found ${seriesSearchCache.length} match${seriesSearchCache.length === 1 ? '' : 'es'} — click one to auto-fill:`;
+        box.innerHTML = seriesSearchCache.slice(0, 8).map((s, idx) => {
+          const img = s.image?.medium || s.image?.original || '';
+          const meta = [s.premiered?.slice(0, 4), (s.genres || []).slice(0, 2).join(', ')].filter(Boolean).join(' · ');
+          return `
+            <button type="button" class="series-item" onclick="applySeriesResult(${idx})">
+              ${img ? `<img src="${esc(img)}" alt="" />` : `<div style="width:44px;height:62px;border-radius:6px;background:var(--bg-color);display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🎬</div>`}
+              <div style="min-width:0;">
+                <div style="font-size:0.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.name)}</div>
+                <div class="status-note" style="font-size:0.7rem;">${esc(meta || s.status || '')}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+        box.style.display = 'grid';
+      } catch (err) {
+        status.textContent = `Search failed (${err.message}). Check your internet connection.`;
+      }
+    }
+
+    function applySeriesResult(idx) {
+      const s = seriesSearchCache[idx];
+      if (!s) return;
+      document.getElementById('entry-title').value = s.name || '';
+      if (s.premiered) document.getElementById('entry-date').value = s.premiered;
+      if (s.ended) document.getElementById('entry-end-date').value = s.ended;
+      const summary = stripHtml(s.summary);
+      const tags = [
+        s.network?.name || s.webChannel?.name,
+        (s.genres || []).join(', '),
+        s.status ? `Status: ${s.status}` : ''
+      ].filter(Boolean).join(' · ');
+      document.getElementById('entry-desc').value = [tags, summary].filter(Boolean).join('\n');
+      const notes = [
+        s.rating?.average ? `Rating: ${s.rating.average}/10` : '',
+        s.officialSite || s.url || ''
+      ].filter(Boolean).join(' | ');
+      document.getElementById('entry-notes').value = notes;
+      const cover = s.image?.original || s.image?.medium || '';
+      if (cover && !draftImages.includes(cover)) {
+        draftImages.unshift(cover);
+        renderDraftPreviews();
+      }
+      document.getElementById('series-search-results').style.display = 'none';
+      document.getElementById('series-search-status').textContent = `Auto-filled "${s.name}"!`;
+      toast(`Auto-filled ${s.name}`);
     }
 
     /* ---------------- IndexedDB ---------------- */
@@ -1225,9 +1355,30 @@
       });
     }
 
+    function entriesOnDate(iso, list = filteredEntries()) {
+      return list.filter(e => {
+        const start = e.date;
+        if (!start || iso < start) return false;
+        const end = (e.endDate && e.endDate >= start) ? e.endDate : null;
+        if (end && iso > end) return false;
+
+        const repeat = e.repeat || 'none';
+        if (repeat === 'none') {
+          return end ? (iso >= start && iso <= end) : (iso === start);
+        }
+        if (repeat === 'daily') return true;
+
+        const dStart = new Date(start + 'T00:00:00');
+        const dCurr = new Date(iso + 'T00:00:00');
+        if (repeat === 'weekly') return dStart.getDay() === dCurr.getDay();
+        if (repeat === 'monthly') return dStart.getDate() === dCurr.getDate();
+        if (repeat === 'yearly') return dStart.getMonth() === dCurr.getMonth() && dStart.getDate() === dCurr.getDate();
+        return iso === start;
+      });
+    }
+
     function renderCalendarView() {
-      const byDate = {};
-      for (const e of filteredEntries()) (byDate[e.date] = byDate[e.date] || []).push(e);
+      const visibleList = filteredEntries();
       const todayIso = toIso(new Date());
       document.getElementById('cal-dow').innerHTML = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="cal-dow">${d}</div>`).join('');
 
@@ -1240,7 +1391,7 @@
         for (let i = 0; i < offset; i++) cells.push(`<div class="cal-cell muted"></div>`);
         for (let d = 1; d <= days; d++) {
           const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const items = byDate[iso] || [];
+          const items = entriesOnDate(iso, visibleList);
           cells.push(`
             <div class="cal-cell ${iso === todayIso ? 'today' : ''} ${iso === selectedDate ? 'selected' : ''}" onclick="openDayDrawer('${iso}')">
               <div class="cal-date-num"><span>${d}</span>${items.length ? `<span class="badge">${items.length}</span>` : ''}</div>
@@ -1255,12 +1406,12 @@
         document.getElementById('cal-heading').textContent = `Week of ${toIso(mon)}`;
         for (let i = 0; i < 7; i++) {
           const d = new Date(mon); d.setDate(mon.getDate() + i);
-          const iso = toIso(d); const items = byDate[iso] || [];
+          const iso = toIso(d); const items = entriesOnDate(iso, visibleList);
           cells.push(`<div class="cal-cell ${iso === todayIso ? 'today' : ''} ${iso === selectedDate ? 'selected' : ''}" onclick="openDayDrawer('${iso}')"><div class="cal-date-num"><span>${d.getDate()}</span><span class="badge">${items.length}</span></div>${items.map(it => `<div class="entry-mini ${it.completed ? 'done' : ''}" style="border-left-color:${esc(it.color || prefs.accent)}">${esc(it.title || 'Photo Entry')}</div>`).join('')}</div>`);
         }
       } else {
         document.getElementById('cal-heading').textContent = selectedDate;
-        const items = byDate[selectedDate] || [];
+        const items = entriesOnDate(selectedDate, visibleList);
         cells.push(`<div class="cal-cell selected" style="grid-column:1/-1;min-height:240px;">${items.length ? items.map(renderEntryCard).join('') : '<div class="empty">No entries on this day.</div>'}</div>`);
       }
       document.getElementById('cal-grid').innerHTML = cells.join('');
@@ -1272,7 +1423,7 @@
     function closeDayDrawer() { document.getElementById('day-drawer').classList.remove('open'); }
 
     function renderDayPanel() {
-      const items = filteredEntries().filter(e => e.date === selectedDate);
+      const items = entriesOnDate(selectedDate);
       document.getElementById('day-panel-title').textContent = selectedDate;
       document.getElementById('day-panel-count').textContent = `${items.length} ${items.length === 1 ? 'entry' : 'entries'}`;
       document.getElementById('day-panel-entries').innerHTML = items.length ? items.map(renderEntryCard).join('') : `<div class="empty">No entries for ${esc(selectedDate)}.</div>`;
@@ -1281,14 +1432,21 @@
     function renderEntryCard(it) {
       const cat = categories.find(c => c.id === it.categoryId);
       const timeTxt = [it.startTime, it.endTime].filter(Boolean).join(' – ');
+      const rangeTxt = (it.endDate && it.endDate > it.date) ? `${it.date} → ${it.endDate}` : '';
+      const repeatLabels = { daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' };
+      const repeatTxt = (it.repeat && it.repeat !== 'none') ? repeatLabels[it.repeat] || '' : '';
       return `
         <div class="entry-card ${it.completed ? 'done' : ''}" style="border-left-color:${esc(it.color || cat?.color || prefs.accent)}">
           <div class="row" style="justify-content:space-between;">
             <p class="entry-title">${(it.stickers || []).map(s => s.kind === 'image' ? `<img src="${esc(s.value)}" style="width:18px;height:18px;vertical-align:middle;" />` : esc(s.value)).join(' ')} ${esc(it.title || 'Image Entry')}</p>
             ${cat ? `<span class="badge">${esc(cat.icon)} ${esc(cat.name)}</span>` : ''}
           </div>
+          <div class="row">
+            ${rangeTxt ? `<span class="badge"><i class="fa-regular fa-calendar"></i> ${esc(rangeTxt)}</span>` : ''}
+            ${repeatTxt ? `<span class="badge"><i class="fa-solid fa-repeat"></i> ${esc(repeatTxt)}</span>` : ''}
+          </div>
           ${timeTxt ? `<span class="status-note">${esc(timeTxt)}</span>` : ''}
-          ${it.description ? `<p style="margin:0;font-size:0.82rem;">${esc(it.description)}</p>` : ''}
+          ${it.description ? `<p style="margin:0;font-size:0.82rem;white-space:pre-line;">${esc(it.description)}</p>` : ''}
           ${it.notes ? `<p style="margin:0;font-size:0.78rem;color:var(--text-muted);">${esc(it.notes)}</p>` : ''}
           ${it.reminder ? `<span class="badge"><i class="fa-regular fa-bell"></i> ${esc(it.reminder)}</span>` : ''}
           ${(it.images || []).length ? `<div class="entry-thumbs">${it.images.map(src => `<img src="${esc(src)}" alt="" />`).join('')}</div>` : ''}
@@ -1306,7 +1464,13 @@
       document.getElementById('entry-form').reset();
       document.getElementById('entry-id').value = '';
       document.getElementById('entry-date').value = dateIso || selectedDate;
+      document.getElementById('entry-end-date').value = '';
+      document.getElementById('entry-repeat').value = 'none';
       document.getElementById('entry-color').value = prefs.accent;
+      document.getElementById('series-search-input').value = '';
+      document.getElementById('series-search-status').style.display = 'none';
+      document.getElementById('series-search-results').style.display = 'none';
+      document.getElementById('series-search-results').innerHTML = '';
       draftImages = []; draftStickers = [];
       if (id) {
         const it = entries.find(e => e.id === id);
@@ -1315,6 +1479,8 @@
           document.getElementById('entry-id').value = it.id;
           document.getElementById('entry-title').value = it.title || '';
           document.getElementById('entry-date').value = it.date;
+          document.getElementById('entry-end-date').value = it.endDate || '';
+          document.getElementById('entry-repeat').value = it.repeat || 'none';
           document.getElementById('entry-category').value = it.categoryId || (categories[0]?.id || '');
           document.getElementById('entry-start').value = it.startTime || '';
           document.getElementById('entry-end').value = it.endTime || '';
@@ -1351,14 +1517,27 @@
     }
     async function saveEntry(e) {
       e.preventDefault();
+      const startDate = document.getElementById('entry-date').value;
+      const rawEndDate = document.getElementById('entry-end-date').value;
+      const endDate = (rawEndDate && rawEndDate >= startDate) ? rawEndDate : '';
+      const repeat = document.getElementById('entry-repeat').value || 'none';
       const id = document.getElementById('entry-id').value || 'ent_' + Date.now();
       const record = {
-        id, title: document.getElementById('entry-title').value.trim(), date: document.getElementById('entry-date').value,
-        categoryId: document.getElementById('entry-category').value, startTime: document.getElementById('entry-start').value,
-        endTime: document.getElementById('entry-end').value, color: document.getElementById('entry-color').value,
-        reminder: document.getElementById('entry-reminder').value.trim(), description: document.getElementById('entry-desc').value.trim(),
-        notes: document.getElementById('entry-notes').value.trim(), completed: document.getElementById('entry-completed').checked,
-        images: draftImages, stickers: draftStickers
+        id,
+        title: document.getElementById('entry-title').value.trim(),
+        date: startDate,
+        endDate,
+        repeat,
+        categoryId: document.getElementById('entry-category').value,
+        startTime: document.getElementById('entry-start').value,
+        endTime: document.getElementById('entry-end').value,
+        color: document.getElementById('entry-color').value,
+        reminder: document.getElementById('entry-reminder').value.trim(),
+        description: document.getElementById('entry-desc').value.trim(),
+        notes: document.getElementById('entry-notes').value.trim(),
+        completed: document.getElementById('entry-completed').checked,
+        images: draftImages,
+        stickers: draftStickers
       };
       await idbPut('entries', record);
       const idx = entries.findIndex(x => x.id === id);
